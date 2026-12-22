@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>壽豐村冒險地圖</title>
+<style>
+/* VOICE occasion: a cute 16-bit adventure, cheerful, every fact still exact
+   IDEA a cosy RPG's title screen, quest log and bestiary, set in the real 壽豐村
+   PICTURE pixel valley scene (mountains both sides, paddies, fish ponds, a passing train, the hero and a golden-clam mascot), then the live pixel map
+   COLOUR pastel sky blue, cream windows framed in cocoa brown, bubblegum pink, mint and sunny yellow; grass and pond colours on the map
+   TYPE 俐方體11號 (Cubic 11, SIL OFL) everywhere, system CJK fallback
+   LAYOUT sticky menu bar; title scene full width; map window with info and landmark windows; quest cards; guide grid; info; licences; footer */
+@font-face{font-family:"Cubic11";src:url(fonts/Cubic_11.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--sky:#a8dcff;--sky2:#e6f6ff;--cream:#fffaf0;--cream2:#fff1d6;--wood:#7a4a2a;--edge:#3d2414;--ink:#3b2a20;--mut:#7d6452;--pink:#ff7aa2;--pink2:#e5507f;--mint:#4cc38a;--sun:#ffcf3f;--blue:#4aa3e8;--font:"Cubic11","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html,body{margin:0}
+body{background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 640px,#f3fbe9 100%);color:var(--ink);font:16px/1.65 var(--font);overflow-x:clip;-webkit-font-smoothing:none}
+a{color:var(--pink2)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.win{position:relative;background:var(--cream);border:4px solid var(--wood);border-radius:12px;box-shadow:0 0 0 3px var(--edge),inset 0 0 0 3px #fff,inset 0 -6px 0 3px var(--cream2),5px 6px 0 3px #3d241433;padding:18px 20px}
+.tab{position:absolute;top:-18px;left:16px;background:var(--pink);color:#fff;border:3px solid var(--edge);border-radius:8px;padding:0 12px;line-height:30px;font-size:16px;text-shadow:2px 2px 0 var(--pink2)}
+.tab.m{background:var(--mint);text-shadow:2px 2px 0 #2c9a66}.tab.s{background:var(--sun);color:var(--edge);text-shadow:none}.tab.b{background:var(--blue);text-shadow:2px 2px 0 #2a72b8}
+h2.sec:focus{outline:none}
+h2.sec{font-size:clamp(32px,4.4vw,44px);line-height:1.1;font-weight:400;margin:0 0 8px;color:var(--edge);text-shadow:3px 3px 0 #fff}
+.lead{margin:0 0 28px;color:var(--mut);max-width:56ch}
+.btn{font:inherit;font-size:16px;min-width:44px;height:44px;padding:0 14px;color:#fff;background:linear-gradient(180deg,#ff9cbb,var(--pink) 55%,var(--pink2));border:3px solid var(--edge);border-radius:10px;box-shadow:0 4px 0 var(--edge);cursor:pointer;text-shadow:1px 1px 0 var(--pink2);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.btn.m{background:linear-gradient(180deg,#7fe0b0,var(--mint) 55%,#2c9a66);text-shadow:1px 1px 0 #2c9a66}
+.btn.c{background:linear-gradient(180deg,#fff,var(--cream2));color:var(--ink);text-shadow:none}
+.btn[aria-pressed=true]{background:linear-gradient(180deg,#ffe58a,var(--sun));color:var(--edge);text-shadow:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+/* screens */
+.screen{display:none}
+.screen.on{display:block;animation:iris .45s steps(9) both}
+@keyframes iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+body[data-v=start] .bar,body[data-v=start] footer{display:none}
+.back{margin-right:4px}
+.nav a[aria-current=page]{background:var(--pink);color:#fff}
+.nav a[aria-current=page]::before{display:none}
+/* menu bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:4px solid var(--wood);box-shadow:0 3px 0 var(--edge)}
+.bar .wrap{display:flex;align-items:center;gap:8px 18px;padding:8px max(4vw,16px);max-width:none;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;color:var(--edge);text-decoration:none;font-size:20px;white-space:nowrap}
+.brand svg{width:30px;height:25px}
+.nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:6px 10px 6px 22px;position:relative;border-radius:6px;white-space:nowrap}
+.nav a:hover{background:var(--cream2)}
+.nav a:hover::before{content:"";position:absolute;left:7px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:8px solid var(--pink)}
+/* title screen */
+.title{position:relative;padding:0}
+.scene{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.logo{position:absolute;left:50%;top:clamp(18px,5vh,48px);transform:translateX(-50%);text-align:center;width:min(92%,760px)}
+.logo h1{margin:0;font-size:clamp(46px,9vw,92px);line-height:1;font-weight:400;color:#fff;text-shadow:4px 0 0 var(--edge),-4px 0 0 var(--edge),0 4px 0 var(--edge),0 -4px 0 var(--edge),4px 4px 0 var(--edge),-4px 4px 0 var(--edge),4px -4px 0 var(--edge),-4px -4px 0 var(--edge),8px 10px 0 var(--pink2)}
+.logo p{margin:14px auto 0;display:inline-block;background:var(--cream);border:3px solid var(--edge);border-radius:8px;padding:2px 14px;color:var(--edge)}
+.pt{display:none}
+@media(max-aspect-ratio:4/5){.scene .pt{display:inline}.scene{background:repeating-linear-gradient(#8cc957 0 6px,#78b444 6px 8px)}}
+@media(max-aspect-ratio:4/5) and (max-width:600px){.scene>svg{inset:0 0 auto 0;height:calc(100% - var(--mh,300px))}}
+.menu{position:absolute;right:max(4vw,16px);bottom:clamp(20px,5vh,48px);display:grid;gap:4px;padding:16px 20px 16px 14px;min-width:240px}
+.menu a{color:var(--ink);text-decoration:none;font-size:20px;padding:4px 8px 4px 30px;position:relative;border-radius:6px}
+.menu a.cur{background:var(--cream2);outline:none}
+.menu a.cur::before{content:"";position:absolute;left:8px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:10px solid var(--pink);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.say{position:absolute;left:max(4vw,16px);bottom:clamp(20px,5vh,48px);width:min(440px,calc(100% - 340px));display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.say svg{width:56px;height:47px}
+.say p{margin:0}
+.say b{color:var(--pink2);font-weight:400}
+.keys{color:var(--mut)}
+.train{animation:ride 16s linear infinite}
+@keyframes ride{from{transform:translateX(-140px)}to{transform:translateX(460px)}}
+@media(prefers-reduced-motion:reduce){.train{animation:none;transform:translateX(90px)}}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.intro p{margin:0 0 10px}
+.talk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}
+.talk svg{width:72px;height:60px}
+.talk b{color:var(--pink2);font-weight:400}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin:0}
+.stat div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px dashed #7a4a2a33;padding:5px 0}
+.stat dt{color:var(--mut)}
+.stat dd{margin:0;font-size:24px;white-space:nowrap;color:var(--edge)}
+.stat small{font-size:16px;color:var(--mut);margin-left:4px}
+/* map */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px}
+.mapwin{padding:0;overflow:hidden;height:min(78vh,760px);min-height:460px;position:sticky;top:84px}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab;background:#5cb547;border-radius:8px;overflow:hidden}
+#stage.measuring{cursor:crosshair}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ov text{font-family:var(--font);paint-order:stroke;stroke:#3d2414;stroke-linejoin:round}
+.lv{font-size:16px;fill:#fff;stroke-width:4px;text-anchor:middle}
+.lh{font-size:36px;fill:#fff;stroke-width:8px;text-anchor:middle}
+.lr{font-size:16px;fill:#fff6d8;stroke-width:4px;text-anchor:middle;dominant-baseline:central}
+.lp{font-size:16px;fill:#effff4;stroke-width:4px;text-anchor:middle}
+.ll{font-size:16px;fill:#fff;stroke-width:4px}
+.mk{pointer-events:auto;cursor:pointer}
+.mk.on use,.mk:hover use{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.sh{fill:#00000040}
+.hero{animation:bob .8s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}}
+.meas path{fill:none;stroke:#3d2414;stroke-width:6}
+.meas path+path{stroke:#fff;stroke-width:3;stroke-dasharray:6 6}
+.meas rect{fill:var(--pink);stroke:#3d2414;stroke-width:2}
+.meas text{font-size:16px;fill:#fff;stroke-width:4px}
+.hud{position:absolute;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.views{top:12px;left:12px;right:72px;pointer-events:none}
+.views>*{pointer-events:auto}
+.tools{top:12px;right:12px;flex-direction:column}
+#mBadge{background:var(--cream);border:3px solid var(--edge);border-radius:8px;padding:4px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--edge)}
+#mBadge[hidden]{display:none}
+#mBadge .btn{height:32px;padding:0 8px}
+.laywin{position:absolute;top:12px;right:76px;width:min(290px,calc(100% - 100px));z-index:3;padding:12px 14px}
+.laywin[hidden]{display:none}
+.mini{position:absolute;left:12px;bottom:56px;width:128px;height:142px;padding:5px;background:#fffaf0e6;border:3px solid var(--edge);border-radius:8px;pointer-events:none}
+.mini svg{width:100%;height:100%;display:block}
+.mini path{fill:#8ccf6a;stroke:#3d2414;stroke-width:.8}
+.mini path.h{fill:var(--pink)}
+.mini rect{fill:none;stroke:var(--blue);stroke-width:2.5}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#fffaf0f0;border-top:3px solid var(--wood)}
+.foot .l{display:flex;gap:10px;align-items:center;min-width:0}
+.foot .btn{height:30px;padding:0 8px;flex:none;box-shadow:0 2px 0 var(--edge)}
+#coord{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.osm{font-size:13px;color:var(--mut);white-space:nowrap}
+#scale{display:flex;gap:6px;align-items:center;white-space:nowrap}
+#sbar{display:block;height:10px;background:repeating-linear-gradient(90deg,#fff 0 25%,#3d2414 25% 50%);border:2px solid #3d2414}
+.tip{position:absolute;pointer-events:none;background:var(--cream);border:3px solid var(--edge);border-radius:6px;padding:2px 8px;white-space:nowrap;transform:translate(-50%,-150%);display:none;z-index:4}
+#status{position:absolute;inset:0;display:grid;place-items:center;background:var(--cream);color:var(--edge);font-size:24px;z-index:5}
+aside{display:flex;flex-direction:column;gap:34px;padding-top:14px}
+#info h3{margin:6px 0 0;font-size:32px;line-height:1.15;font-weight:400;color:var(--edge);overflow-wrap:anywhere}
+#info .en{color:var(--mut)}
+.kv{width:100%;border-collapse:collapse;margin-top:8px}
+.kv th{font-weight:400;color:var(--mut);text-align:left;padding:2px 10px 2px 0;white-space:nowrap;vertical-align:top}
+.kv td{text-align:right;padding:2px 0;overflow-wrap:anywhere;white-space:pre-line}
+.gauge{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.gauge span:first-child{color:var(--mut)}
+.gauge .bar{height:16px;background:#fff;border:3px solid var(--edge);border-radius:8px;padding:2px;overflow:hidden}
+.gauge .bar i{display:block;height:100%;border-radius:4px;background:repeating-linear-gradient(90deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 75%,#fff) 6px 8px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:inherit;font-size:16px;min-height:36px;padding:2px 10px;color:var(--ink);background:#fff;border:2px solid #7a4a2a55;border-radius:18px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex:none}
+.chip:hover{border-color:var(--wood)}
+.chip[aria-pressed=true]{background:var(--sun);border-color:var(--edge)}
+.chip.o{cursor:default;color:var(--mut);border-style:dashed}
+.chip svg,#list svg,.qstop svg{width:20px;height:20px;flex:none}
+#cats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.lay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+.lay label,.only{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+.lay input,.only input,.qdone input{appearance:none;width:22px;height:22px;margin:0;border:3px solid var(--edge);background:#fff;border-radius:5px;flex:none;cursor:pointer}
+.lay input:checked,.only input:checked,.qdone input:checked{background:var(--mint);box-shadow:inset 0 0 0 3px #fff}
+.only{color:var(--mut);margin-top:4px}
+#q{width:100%;height:44px;font:inherit;font-size:16px;padding:0 12px;color:var(--ink);background:#fff;border:3px solid var(--edge);border-radius:8px;margin-top:8px}
+#list{list-style:none;margin:6px 0 0;padding:0;max-height:420px;overflow:auto}
+#list button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:2px 4px 2px 22px;position:relative;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+#list button:hover,#list button:focus-visible{background:var(--cream2);outline:none}
+#list button:hover::before,#list button:focus-visible::before{content:"";position:absolute;left:5px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--pink)}
+#list small{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
+.empty{color:var(--mut);padding:8px 0}
+.ext{display:inline-block;margin-top:8px}
+/* quests */
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:30px}
+.xp{flex:1 1 280px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.xp .bar{height:22px;background:#fff;border:3px solid var(--edge);border-radius:11px;padding:3px;overflow:hidden}
+.xp .bar i{display:block;height:100%;border-radius:6px;background:repeating-linear-gradient(90deg,var(--sun) 0 8px,#ffe58a 8px 12px);transition:width .4s}
+.quests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:40px 28px}
+.quest{display:flex;flex-direction:column;gap:10px;padding-top:24px}
+.quest h3{margin:0;font-size:24px;line-height:1.2;font-weight:400;color:var(--edge)}
+.quest p{margin:0;color:var(--mut)}
+.route{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.qstop{display:flex;align-items:center;gap:8px;min-height:36px}
+.qstop button{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-bottom:2px dashed var(--pink);padding:0;cursor:pointer}
+.qstop small{margin-left:auto;color:var(--mut);white-space:nowrap}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--edge);background:var(--cream2);border-radius:8px;padding:6px 10px}
+.quest p{white-space:pre-line}
+.qauto{color:var(--mint)!important;margin-top:auto!important}
+.bwin{margin-bottom:44px;padding-top:26px}
+.bn{position:absolute;top:-14px;right:16px;background:#fff;border:3px solid var(--edge);border-radius:8px;padding:0 10px;font-size:15px;line-height:24px}
+.bn b{font-weight:400;color:var(--pink2)}
+.badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.badge{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #7a4a2a55;border-radius:10px;padding:10px 12px;color:var(--mut)}
+.badge .bstar{font-size:30px;line-height:1;color:#c9b8a6}
+.badge .bt{flex:1;min-width:0;display:grid;gap:2px}
+.badge b{font-weight:400;font-size:19px}
+.badge small{font-size:14px}
+.badge .bc{white-space:nowrap;font-size:15px}
+.badge.ok{border-color:var(--edge);background:#fff8d6;color:var(--edge)}
+.badge.ok .bstar{color:var(--sun);text-shadow:2px 2px 0 var(--edge)}
+.badge.ok .bc{color:var(--mint)}
+.qdone{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto}
+.quest.done{background:#f0fbf3}
+.quest.done h3::after{content:" 完成！";color:var(--mint)}
+/* quiz */
+.qzbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-bottom:30px;padding:10px 18px}
+.hearts{display:inline-flex;gap:6px;vertical-align:middle}
+.hearts .hrt{position:relative;width:36px;height:32px}.hearts .hrt svg{position:absolute;inset:0;width:100%;height:100%}
+.hearts.hit{animation:shake .45s steps(6)}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.qzbar .num{color:var(--mut)}
+.qzbar .pts{margin-left:auto;font-size:20px;color:var(--edge)}
+.qcard{padding-top:30px;max-width:820px}
+.qtext{font-size:clamp(20px,2.4vw,26px);line-height:1.6;margin:4px 0 22px;color:var(--edge)}
+.opts{display:grid;gap:12px}
+.opts.tf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{font:inherit;font-size:18px;text-align:left;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;color:var(--ink);background:#fff;border:3px solid var(--edge);border-radius:10px;box-shadow:0 4px 0 var(--edge);cursor:pointer}
+.opt:hover:not(:disabled){background:var(--cream2)}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.opt b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--sun);border:2px solid var(--edge);font-weight:400}
+.opts.tf .opt{justify-content:center;font-size:24px}
+.opt:disabled{cursor:default}
+.opt.ok{background:#dff6e7;border-color:#2c9a66;box-shadow:0 4px 0 #2c9a66}
+.opt.ok b{background:var(--mint);color:#fff}
+.opt.bad{background:#ffe1e7;border-color:var(--pink2);box-shadow:0 4px 0 var(--pink2)}
+.opt.bad b{background:var(--pink);color:#fff}
+.opt.dim{opacity:.55}
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px;min-height:44px}
+.fb p{margin:0;font-size:20px}
+.fb .y{color:#2c9a66}.fb .n{color:var(--pink2)}
+.fb .btn{margin-left:auto}
+.qzintro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px 28px;align-items:start}
+.qzintro ul{margin:0;padding-left:1.2em}
+.qzintro li{margin-bottom:6px}
+.ranks{width:100%;border-collapse:collapse}
+.ranks td{padding:6px 4px;border-bottom:2px dashed #7a4a2a33}
+.ranks td:first-child{white-space:nowrap;color:var(--mut)}
+.result{text-align:center;max-width:620px;margin:0 auto;padding-top:34px}
+.result .big{font-size:clamp(56px,10vw,96px);line-height:1;color:var(--edge);text-shadow:4px 4px 0 #fff}
+.result .big small{font-size:.35em;color:var(--mut)}
+.result h3{font-size:clamp(26px,4vw,38px);font-weight:400;margin:16px 0 8px;color:var(--pink2)}
+.result .why{font-size:24px;letter-spacing:.1em;margin:0}
+.result .acts{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:22px}
+.stage{text-align:center;padding:40px 20px;max-width:620px}
+.stage h3{font-size:clamp(30px,5vw,44px);font-weight:400;margin:6px 0 10px;color:var(--edge)}
+@media(max-width:980px){.qzintro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts.tf{grid-template-columns:repeat(2,minmax(0,1fr))}.opt{font-size:17px}.hearts .hrt{width:30px;height:27px}.fb .btn{margin-left:0;width:100%}}
+/* place detail */
+.pthumb{display:block;width:100%;margin-top:12px;padding:0;border:3px solid var(--edge);border-radius:8px;overflow:hidden;cursor:zoom-in;background:#000}
+.pthumb img{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 45%}
+#info .sub{color:var(--mut);margin-top:2px}
+.morebtn{margin-top:12px;width:100%}
+#pd{padding:0;border:0;background:none;max-width:min(760px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 24px);overflow:visible}
+#pd::backdrop{background:#3d241499}
+#pd .win{max-height:calc(100dvh - 24px);overflow:auto;padding:18px 24px 22px}
+#pd .x{position:absolute;top:12px;right:12px}
+#pd .tab{position:static;display:inline-block;margin-bottom:8px}
+#pd h3{margin:4px 48px 0 0;font-size:30px;line-height:1.2;font-weight:400;color:var(--edge)}
+#pd .sub{color:var(--mut);margin:2px 0 14px}
+#pd figure{margin:0 0 16px}
+#pd figure img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#2a1a10;border:3px solid var(--edge);border-radius:8px}
+#pd figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+#pd h4{margin:18px 0 8px;font-size:20px;font-weight:400;color:var(--pink2)}
+#pd h4::before{content:"▶ ";color:var(--edge)}
+#pd p{margin:0;line-height:1.8}
+#pd p+p{margin-top:10px}
+#pd .tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+#pd .tags li{background:#fff;border:2px solid #7a4a2a44;border-radius:16px;padding:2px 12px}
+#pd .note{margin-top:18px;background:#fff6c8;border:3px dashed #e0a820;border-radius:8px;padding:10px 14px}
+#pd .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.dex li button.has{border-color:var(--pink)}
+.dex li button.has::after{content:" ★";color:var(--pink2)}
+#pd .sv{margin:0;display:grid;gap:8px}
+#pd .sv div{background:#fff;border:2px solid #7a4a2a33;border-radius:10px;padding:8px 12px}
+#pd .sv dt{color:var(--edge)}
+#pd .sv dd{margin:2px 0 0;color:var(--mut);font-size:15px}
+#pd .tlh{margin:14px 0 6px;color:var(--edge);font-size:17px}
+#pd .tl{list-style:none;margin:0 0 0 8px;padding:0 0 0 18px;border-left:4px solid var(--pink)}
+#pd .tl li{position:relative;margin:0 0 12px;line-height:1.7}
+#pd .tl li::before{content:"";position:absolute;left:-27px;top:6px;width:10px;height:10px;background:var(--sun);border:3px solid var(--edge)}
+#pd .tl b{display:block;font-weight:400;color:var(--pink2);font-size:15px}
+@media(max-width:600px){#pd h3{font-size:24px}#pd .win{padding:16px 14px 18px}}
+/* guide */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:40px 24px}
+.dex .win{padding-top:26px}
+.dex h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:24px;font-weight:400;color:var(--edge)}
+.dex h3 svg{width:40px;height:40px}
+.dex h3 small{margin-left:auto;font-size:16px;color:var(--mut)}
+.dex ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.dex li button{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid #7a4a2a44;border-radius:16px;padding:2px 10px;min-height:34px;cursor:pointer}
+.dex li button:hover{border-color:var(--pink)}
+/* info */
+.ivtoc{margin-bottom:34px;padding-top:26px}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.toc button{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;font-size:17px;color:var(--edge);background:#fff;border:3px solid var(--edge);border-radius:8px;padding:8px 12px;cursor:pointer;box-shadow:0 3px 0 var(--edge)}
+.toc button:hover,.toc button:focus-visible{background:var(--cream2)}
+.toc button span,.ivn{flex:none;display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 4px;background:var(--pink);color:#fff;border:3px solid var(--edge);border-radius:6px;font-size:15px}
+.ivs{display:grid;gap:22px}
+.iv{padding:0}
+.iv summary{list-style:none;display:flex;gap:14px;align-items:center;padding:16px 20px;cursor:pointer}
+.iv summary::-webkit-details-marker{display:none}
+.ivt{flex:1;min-width:0;display:grid;gap:4px}
+.ivt b{font-weight:400;font-size:22px;color:var(--edge)}
+.ivt small{font-size:16px;color:var(--mut)}
+.ivx::after{content:"▼";color:var(--pink2)}
+.iv[open] .ivx::after{content:"▲"}
+.ivb{padding:4px 22px 22px;border-top:3px dashed #7a4a2a33;max-width:none}
+.ivb h4{margin:20px 0 8px;font-size:20px;font-weight:400;color:var(--pink2)}
+.ivb h4::before{content:"▶ ";color:var(--edge)}
+.ivb p{margin:0;line-height:1.9;max-width:62ch}
+.ivb p+p{margin-top:10px}
+.ivb .note{font-size:15px;color:var(--mut);background:var(--cream2);border-radius:8px;padding:4px 10px;display:inline-block}
+.mask{display:inline-block;background:#3d241422;border-radius:3px;padding:0 1px}
+@media(max-width:600px){.ivt b{font-size:19px}.iv summary{padding:14px}.ivb{padding:2px 14px 18px}.toc{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px 28px}
+.rt{width:100%;border-collapse:collapse}
+.rt th{font-weight:400;color:var(--mut);text-align:left;padding:4px;border-bottom:3px solid var(--wood)}
+.rt td{padding:6px 4px;border-bottom:2px dashed #7a4a2a33}
+.rt .n{text-align:right;white-space:nowrap}
+.rt tbody tr{cursor:pointer}.rt tbody tr:hover{background:var(--cream2)}
+.sw{display:inline-block;width:20px;height:8px;margin-right:8px;border:2px solid var(--edge);vertical-align:middle}
+.rank button{display:grid;grid-template-columns:4em minmax(0,1fr) 6.4em;gap:10px;align-items:center;width:100%;min-height:36px;padding:2px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer;border-radius:6px}
+.rank button:hover{background:var(--cream2)}
+.rank .bar{height:14px;background:#fff;border:2px solid #7a4a2a66;border-radius:7px;padding:1px;overflow:hidden}
+.rank .bar i{display:block;height:100%;border-radius:4px;background:#b9a28c}
+.rank .me{color:var(--pink2)}.rank .me .bar{border-color:var(--edge)}.rank .me .bar i{background:var(--pink)}
+.rank .val{text-align:right;white-space:nowrap}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px 28px}
+.about .win{padding-top:28px}
+.about h3{margin:0 0 8px;font-size:20px;font-weight:400;color:var(--edge)}
+.about p,.about li{margin:0 0 8px}
+.about ul{margin:0;padding-left:1.2em}
+.about .full{grid-column:1/-1}
+.lic{width:100%;border-collapse:collapse}
+.lic th,.lic td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:2px dashed #7a4a2a33}
+.lic th{font-weight:400;color:var(--mut);white-space:nowrap}
+.lic td:first-child{color:var(--edge)}
+footer{background:var(--wood);color:#ffeedd;border-top:4px solid var(--edge)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:center}
+footer a{color:#ffd9e5}
+.ground{height:24px;background:repeating-linear-gradient(90deg,#5cb547 0 8px,#4a9e3a 8px 12px,#5cb547 12px 20px);border-top:4px solid #3d7a2c}
+@media(max-width:980px){.mapgrid,.two,.about,.intro{grid-template-columns:minmax(0,1fr)}.mapwin{position:relative;top:auto}#list{max-height:360px}}
+@media(max-width:820px){.say{display:none}}
+@media(max-width:600px){.nav{margin-left:0;width:100%}.menu{left:16px;right:16px;bottom:20px;min-width:0}.menu a{font-size:20px}.keys{display:none}.mapwin{height:68vh;min-height:420px}.mini,#coord,.osm{display:none}.stat dd{font-size:20px}.win{padding:16px 14px}#info h3{font-size:24px}.logo p{font-size:13px}}
+@media(max-width:600px){.foot .l::after{content:"© OpenStreetMap";font-size:13px;color:var(--mut)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sym"></defs></svg>
+
+<nav class="bar" aria-label="主選單"><div class="wrap">
+  <a class="btn c back" href="#start" aria-label="回到標題畫面">◀ 標題</a>
+  <a class="brand" href="#start"><svg viewBox="0 0 12 10" aria-hidden="true"><use href="#clam"/></svg>壽豐村冒險地圖</a>
+  <div class="nav" id="nav"><a href="#map">冒險地圖</a><a href="#quests">任務</a><a href="#quiz">問答挑戰</a><a href="#guide">地標圖鑑</a><a href="#village">村莊情報</a><a href="#about">關於與授權</a></div>
+</div></nav>
+
+<header class="title screen" id="start">
+  <div class="scene">
+    <svg id="scene" viewBox="0 0 320 160" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" role="img" aria-label="像素風景：花東縱谷間的稻田、魚塭、村莊與經過的火車"></svg>
+    <div class="logo"><h1>壽豐村<br>冒險地圖</h1><p>花蓮縣壽豐鄉・一個真實存在的小村莊</p></div>
+    <div class="win say"><svg viewBox="0 0 12 10" aria-hidden="true"><use href="#clam"/></svg><p><b>小蜆：</b>歡迎來到壽豐村！選一個項目開始吧。<span class="keys">（↑↓ 選擇，Enter 確定）</span></p></div>
+    <nav class="win menu" id="menu" aria-label="開始選單">
+      <a href="#map" class="cur">開始冒險</a><a href="#quests">任務清單</a><a href="#quiz">問答挑戰</a><a href="#guide">地標圖鑑</a><a href="#village">村莊情報</a><a href="#about">關於與授權</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band screen" id="map"><div class="wrap">
+  <h2 class="sec">冒險地圖</h2>
+  <p class="lead">拖曳移動、滾輪或雙指縮放。點地標、道路或村莊看情報；按「測距」逐點點選，可以算出距離、步數和步行時間。</p>
+  <div class="mapgrid">
+    <div class="win mapwin">
+      <div id="stage" aria-label="壽豐村像素風格地圖" role="img"><canvas id="cv"></canvas><svg id="ov"></svg></div>
+      <div id="status">讀取地圖中…</div>
+      <div class="hud views">
+        <button class="btn c" id="vHome" type="button">壽豐村</button>
+        <button class="btn c" id="vSta" type="button">車站周邊</button>
+        <button class="btn c" id="vTown" type="button">全鄉</button>
+        <div id="mBadge" hidden><span id="mTot">點選起點</span><button class="btn c" id="mUndo" type="button">復原</button><button class="btn c" id="mClr" type="button">清除</button></div>
+      </div>
+      <div class="hud tools">
+        <button class="btn" id="zin" type="button" aria-label="放大">＋</button>
+        <button class="btn" id="zout" type="button" aria-label="縮小">－</button>
+        <button class="btn m" id="mBtn" type="button" aria-pressed="false">測距</button>
+        <button class="btn m" id="lBtn" type="button" aria-expanded="false" aria-controls="layWin">圖層</button>
+      </div>
+      <div class="win laywin" id="layWin" hidden><div class="lay" id="lay"></div></div>
+      <div class="mini" aria-label="小地圖"><svg id="mini"></svg></div>
+      <div class="tip" id="tip"></div>
+      <div class="foot"><span class="l"><span id="coord">移動游標讀取經緯度</span><button class="btn c" id="cpy" type="button">複製座標</button></span><span class="osm">© OpenStreetMap 貢獻者</span><span id="scale"><i id="sbar"></i><span id="slab"></span></span></div>
+    </div>
+    <aside>
+      <div class="win" id="info" aria-live="polite"></div>
+      <div class="win"><span class="tab m"><label for="q">地標一覽</label></span>
+        <input id="q" type="search" placeholder="搜尋：郵局、車站、廟…" autocomplete="off">
+        <div class="chips" id="cats"></div>
+        <label class="only"><input type="checkbox" id="only" checked>只列壽豐村內</label>
+        <ul id="list"></ul>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band screen" id="quests"><div class="wrap">
+  <h2 class="sec">任務清單</h2>
+  <p class="lead">40 個任務，有的要走到村裡的地點，有的要親自參加活動。有地點的任務會列出從壽豐車站出發的路線，點地點名稱可以在地圖上找到它。完成後打勾，進度只存在你的瀏覽器裡。</p>
+  <div class="qhead"><div class="win xp" style="padding:10px 16px"><span>冒險進度</span><span class="bar"><i id="xpBar" style="width:0"></i></span><span id="xpTxt">0 / 40</span></div><button class="btn c" id="qReset" type="button">重新開始</button></div>
+  <div class="win bwin"><span class="tab s">徽章</span><span class="bn">已獲得 <b id="badgeN">0 / 7</b></span><ul class="badges" id="badges"></ul></div>
+  <div class="quests" id="qList"></div>
+</div></section>
+
+<section class="band screen" id="quiz"><div class="wrap">
+  <h2 class="sec">問答挑戰</h2>
+  <p class="lead">共 5 個階段，每階段 20 題（是非題 10 題＋選擇題 10 題），一題一分。每階段有 3 顆愛心，錯 3 題就 GAME OVER！</p>
+  <div id="qz"></div>
+</div></section>
+
+<section class="band screen" id="guide"><div class="wrap">
+  <h2 class="sec">地標圖鑑</h2>
+  <p class="lead" id="guideLead">壽豐村內的地標，依類別收錄。點任一個名字，就會在冒險地圖上找到它。</p>
+  <div class="dex" id="dex"></div>
+</div></section>
+
+<section class="band screen" id="village"><div class="wrap">
+  <h2 class="sec">村莊情報</h2>
+  <p class="lead">十篇社區訪談，從不同人的角度認識壽豐村。點標題就能展開閱讀。</p>
+  <div class="win ivtoc"><span class="tab s">訪談目錄</span><div class="toc"><button type="button" data-iv="iv1"><span>一</span>壽農社區發展協會（幹部）</button><button type="button" data-iv="iv2"><span>二</span>村長</button><button type="button" data-iv="iv3"><span>三</span>壽豐鄉原住民族家庭服務中心（社工）</button><button type="button" data-iv="iv4"><span>四</span>在地耆老</button><button type="button" data-iv="iv5"><span>五</span>居住較久的長者</button><button type="button" data-iv="iv6"><span>六</span>華山基金會</button><button type="button" data-iv="iv7"><span>七</span>壽豐家照中心（社工）</button><button type="button" data-iv="iv8"><span>八</span>阿蜜斯工藝坊（前負責人）</button><button type="button" data-iv="iv9"><span>九</span>壽豐教會（幹事）</button><button type="button" data-iv="iv10"><span>十</span>訪談者們</button></div></div>
+  <div class="ivs">
+<details class="win iv" id="iv1"><summary><span class="ivn">一</span><span class="ivt"><b>壽農社區發展協會（幹部）</b><small>在文化傳承與社區發展中，打造更宜居的家園</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>對壽農社區協會幹部而言，壽豐村不只是一個居住的地方，更是一個擁有自身歷史、文化與生活記憶的部落。近年來，協會持續投入部落文化復振、特色產業發展及社區營造，希望透過不同的活動與計畫，讓更多人認識壽豐村，也讓部落文化能夠繼續傳承下去。</p><h4>從「很多柿子的地方」認識壽豐村</h4><p>山下部落的名稱 Ci Alupalan，意指「很多柿子的地方」。過去部落種植許多柿子，柿子也是長輩童年時熟悉的零食，成為部落共同的生活記憶。</p><p>如今，部落重新運用原生柿子及自然產物，發展出具有地方特色的阿魯巴染工藝，將柿子萃取成染液，應用於布料及各種手作品中。透過捺染、槌染等DIY體驗，讓參與者認識柿子與部落的關係，也讓原本熟悉的自然資源轉化為新的文化產業。相關手作品曾銷售至日本，讓部落特色有機會走向不同地方。</p><p>除了阿魯巴染，協會也透過環境劇場呈現日本殖民時期的部落歷史，讓族人及外地民眾能以不同方式認識部落過去的故事。</p><h4>透過活動，讓文化繼續傳承</h4><p>協會平時推動的工作包含部落文化復振、阿魯巴染工藝體驗、環境劇場、社區規劃及地方創生等，也會依照政府補助及計畫資源，辦理不同的文化活動。</p><p>在文化傳承方面，協會曾推動青少年成長班，邀請頭目及部落長輩分享文化知識，讓孩子有機會認識自己的部落歷史與傳統。相關培訓約從2016年開始，第一批參與的孩子有十多位，但實際能夠上場表演的人數只有個位數。</p><p>目前青年成長班也逐漸能夠自行規劃及舉辦活動，展現年輕一代參與社區工作的能力。不過，青年人數仍然不多，孩子平時需要上課，長者也會擔心孫子參與訓練太辛苦。因此，如何在課業、工作、生活與文化傳承之間取得平衡，仍是協會持續面對的課題。</p><h4>部落裡的生活空間與社區資源</h4><p>壽豐村有許多居民日常活動及交流的場所，例如壽豐文健站、山下基地共享空間、壽豐國小周邊、壽豐夜市、全民廣場，以及天橋下的菜市場等。</p><p>其中，文健站是長者日常活動及交流的重要據點；山下基地則與部落文化推廣、工藝體驗及社區交流有關。這些空間除了提供居民使用，也讓不同年齡層的人有機會相聚，維持社區之間的連結。</p><p>協會也關注居民不同階段的生活需求，透過文化健康站、部落照顧服務及政府補助計畫等資源，推動長者照顧與照顧者支持，例如照顧者減壓相關計畫，讓社區照顧不只關注長者，也能看見家庭照顧者的需要。</p><h4>社區發展面臨的困難</h4><p>首先是人力不足。文化復振需要有人願意投入，也需要長期累積，但目前能夠一起參與及執行工作的人不多。尤其年輕人多半需要上班或上課，活動時間必須配合大家的生活安排，才能提高參與機會。</p><p>其次是缺乏穩定的活動空間。目前協會沒有自己的固定場地，而文健站使用的空間與學校有關，雖然校方願意協助提供場地，但仍須依照相關規定逐年辦理使用程序。如果學校有其他使用需求，文健站也必須配合歸還空間。這使得社區在規劃長期服務及活動時，較難有穩定的場地保障。</p><h4>對未來壽豐村的期待</h4><p>在文化與產業方面，希望持續推動阿魯巴染、部落文化復振及地方創生，讓更多年輕人願意認識自己的文化，也讓壽豐村的特色能夠被更多外地民眾看見。</p><p>對協會幹部而言，理想的壽豐村不只是文化受到重視，也需要有足夠的生活空間、完善的環境設施及便利的交通。透過居民、青年、長者及協會共同努力，讓壽豐村不只是文化能夠延續的地方，也是一個大家願意留下來、安心生活的家園。</p></div></details>
+<details class="win iv" id="iv2"><summary><span class="ivn">二</span><span class="ivt"><b>村長</b><small>從部落文化、居民生活到社區未來的期待</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>在村長眼中，壽豐村是一個同時具有部落文化特色與日常生活機能的地方。這裡有長期生活的居民、不同年齡層的家庭，也有許多協助居民的社區組織與服務據點。近年來，隨著部落文化復振、特色產業發展及公共設施逐步改善，壽豐村也持續產生新的變化。</p><h4>壽豐村的居民與生活樣貌</h4><p>壽豐村的居民以小家庭為主，隔代教養的情況相對不多。村長觀察到，村內年輕人口相對較少，不過近幾年幼兒園入學人數有明顯增加，顯示社區仍有新的家庭與孩子在此生活。</p><p>過去壽豐村曾有不少軍人，目前從事農業的人口則相對不多。村內仍能看到一些農田，但多以自給自足為主，只有少部分會將農產品拿去販售。村長也提到，目前部分農地由外地人承租耕作，呈現出與過去不同的農業生活樣貌。</p><h4>社區裡有哪些生活與照顧資源？</h4><p>在長者照顧方面，除了壽豐文健站，也有老人會定期舉辦活動，讓長者能夠聚在一起聊天、唱卡拉OK及參與團體活動。此外，華山基金會、綠照站等資源也投入長者關懷及照顧服務，協助獨居老人及雙老家庭等有需要的對象。</p><p>在家庭及兒童服務方面，壽豐教會、優格課輔及愛基會等單位提供兒童陪伴與課後支持，也會視個別家庭的情況，協助經濟補助、物資提供及特殊個案需求。</p><p>此外，原住民族家庭服務中心也會透過個案服務、社會團體工作及社區工作，提供不同部落居民所需的協助。村長提到，原家中心的服務範圍涵蓋15個村、16個部落，透過與地方組織合作，讓居民有更多機會接觸社會福利資源。</p><h4>近年來壽豐村的變化</h4><p>近幾年，壽豐村在文化產業及社區建設方面有一些新的發展，包括阿魯巴染工藝、部落文化復振、環境劇場、山下基地共享空間優化，以及社區規劃和地方創生等工作。</p><p>在生活環境方面，村內也有一些公共設施正在改善或規劃中，例如圖書館整修，以及親子館相關規劃。訪談當時，社區也受到災後重建工作的影響，部分公共建設仍需要依照重建進度及資源安排逐步推動。</p><p>村長也提到，中山公園曾經歷不同的空間轉變，據其回憶，這個地方過去曾是神社，後來成為教會，再轉變為現在的公園。這段空間變遷也反映了壽豐村不同時期的歷史與生活變化，值得進一步記錄。</p><h4>目前社區還需要哪些改善？</h4><p>雖然壽豐村已有不同的社區服務及公共空間，但村長認為，仍有一些居民生活需求需要被看見。</p><p>首先是兒童遊戲空間。目前社區希望能有兒童遊戲區或具有地方特色的公園，讓孩子有安全且適合活動的地方，也讓家庭有更多親子休閒空間。</p><p>其次是運動設施。村內已有居民經常使用的球場，但晚上缺乏照明設備，因此希望未來能規劃投幣式或其他方便管理的開關燈設計，讓居民在夜間也能使用球場。</p><h4>對未來壽豐村的期待</h4><p>對村長而言，未來的壽豐村除了持續發展部落文化與特色產業，也需要讓居民的日常生活更加便利。</p><p>在文化方面，希望阿魯巴染、部落歷史及環境劇場等特色能持續推廣，讓更多人認識壽豐村；在生活方面，則期待能逐步增加兒童遊戲空間、運動設施及托育服務，讓不同年齡層的居民都能獲得適合的支持。</p><p>此外，村長也提到，壽豐村仍需要更完善的排水系統，才能減少淹水對居民生活造成的影響。所以希望改善排水系統，減少淹水問題，讓居民不必再擔心大雨帶來的生活影響；在交通方面，也期待生活交通更加便利，讓居民無論日常外出、就醫或前往其他地方，都能有更方便的選擇。</p><p>壽豐村的發展不只是文化保存，也包含居民每天實際面對的生活需求。從長者照顧、兒童陪伴到公共設施改善，每一項都與社區居民的生活息息相關。透過村長及不同社區組織的努力，期待壽豐村能在保留自身文化特色的同時，逐步改善生活環境，成為一個更適合居民居住、生活與共同成長的地方。</p></div></details>
+<details class="win iv" id="iv3"><summary><span class="ivn">三</span><span class="ivt"><b>壽豐鄉原住民族家庭服務中心（社工）</b><small>從家庭服務到社區陪伴，串連部落裡的支持力量</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>對壽豐鄉原住民族家庭服務中心而言，社區工作不只是提供個別家庭協助，也需要走進部落，了解不同年齡層居民的生活情況與需求，透過個案服務、社會團體工作及社區工作，讓有需要的族人能夠獲得適當的支持。</p><p>原家中心的服務範圍涵蓋15個村、16個部落，除了處理個別家庭的需求，也會透過定期活動及社區工作，與部落居民建立關係，讓社會福利資源能夠進入在地生活。</p><h4>走進部落，了解家庭的需要</h4><p>原家中心平時會接觸不同類型的家庭及個案，包含由縣府轉介或需要進一步協助的服務對象。透過個案服務，工作人員可以了解家庭目前面臨的問題，再依照實際需求提供協助或連結相關資源。</p><p>除了個別服務，原家中心每年也會辦理社會團體工作及社區工作，透過團體活動、社區參與及居民交流，讓服務不只停留在單一家庭，也能逐步建立部落內的支持關係。不過現在脆弱家庭的問題越來越複雜，需要和各種網絡合作，如毒防中心、諮商中心去合作才能更好的服務案家。</p><h4>長者與志工：部落裡的重要支持力量</h4><p>從原家中心的觀察來看，部落中有許多長者雖然已經半退休，但身體仍然硬朗，也有能力繼續參與社區事務及志願服務。</p><p>目前參與志工服務的居民，年齡大約落在40至60歲之間，也有70歲以上的長者持續投入。這些居民透過自身的時間與經驗，協助社區活動及相關服務的推動。</p><p>長者不只是接受照顧的對象，也能夠運用自己的能力參與社區，成為部落互助及支持網絡的一部分。</p><h4>連結不同資源，支持居民生活</h4><p>部落中的家庭可能同時面臨經濟、照顧、育兒或其他生活上的困難，因此需要不同服務單位共同合作。</p><p>原家中心除了提供家庭服務，也會透過社會團體工作及社區工作，與部落內的組織及其他服務單位建立連結，讓有需要的居民能夠找到適合的協助。</p><p>例如，長者照顧可以連結文健站及其他長者服務資源；家庭若有經濟或物資需求，也可以依照實際情況尋找相關福利資源。透過不同單位的合作，讓居民不必獨自面對生活中的困難。</p></div></details>
+<details class="win iv" id="iv4"><summary><span class="ivn">四</span><span class="ivt"><b>在地耆老</b><small>從農村生活到現代部落，記錄長輩記憶中的壽豐村</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>對在地耆老而言，壽豐村承載著許多過去的生活記憶。從農田旁的水溝、可以捕捉田螺與泥鰍的日常，到大家一起參與祭典、互相幫忙收割農作物的生活，這些都是她記憶中熟悉的部落風景。</p><p>耆老16歲時，從阿美族太巴塱部落嫁到壽豐村。雖然不是從小在這裡長大，但隨著長年生活，她也逐漸認識壽豐村的文化、生活方式及歷史，留下許多珍貴的回憶。</p><h4>從柿子與農田認識早期的部落生活</h4><p>山下部落早期種植許多柿子，因此有 Ci Alupalan「很多柿子的地方」之稱。過去柿子是部落常見的水果，也是長輩童年時可以拿來吃的小零食，有時也會用來招待客人。</p><p>除了柿子，早期部落的生活也與農田及自然環境密切相關。耆老回憶，以前農田旁邊有許多水溝，裡面可以撈到田螺、尖嘴螺，也有人會放置籠子捕捉泥鰍。早上將捕獲的泥鰍蒸熟，就能成為家中的早餐。</p><p>當時居民大多以務農為主，生活與土地、農作物及自然環境緊密連結。這些水溝不只是灌溉或排水的地方，也是居民日常生活的一部分。</p><h4>農業生活與鄰里互助的記憶</h4><p>耆老提到，過去部落有許多人從事農業工作，但農作物通常只有特定季節才能採收，因此收入並不穩定。到了1970年代，隨著社會經濟及產業發展，部分年輕人開始往外發展，從事建築或工業相關工作。</p><p>在農業時期，居民之間有一種重要的互助方式，稱為「幫工」。當有人需要收割農作物時，鄰居會互相幫忙，不一定每件事情都需要用金錢交換。工作結束後，大家還會一起吃晚餐，分享食物及生活近況。</p><p>這樣的生活方式讓鄰居之間有更多相處機會，也建立了緊密的人際關係。對耆老來說，過去最令人懷念的，不只是農業生活本身，更是大家願意互相幫助、一起工作的情感。</p><p>然而，隨著農業逐漸減少，過去的幫工也慢慢消失。現在鄰居之間較少有一起工作的機會，有時甚至連住在隔壁的鄰居也不太認識。這是耆老認為壽豐村與過去相比，很明顯的生活變化。</p><h4>傳統祭典與部落活動</h4><p>過去只要部落舉辦祭典，居民通常都會參與，婦女也會一起出來表演及跳舞。耆老提到的傳統祭典包括捕魚祭、豐年祭及補（鳥）獸祭，這些活動都是過去部落生活中重要的文化記憶。</p><p>除了祭典，過去不同部落之間也會舉辦運動會，大家聚集在廣場參與活動。比賽項目包括跑步及不同階級的競賽，也有婦女表演等活動。</p><p>豐年祭期間，婦女還會製作年糕，並比較誰做得更好。完成的年糕會放在以藤、竹材編製的籃子裡，也有人運用檳榔葉編織生活用品。這些活動不只是節慶的一部分，也展現了婦女在傳統生活中所扮演的角色，以及部落過去的手工技藝。</p><h4>傳統生活中的分工與習俗</h4><p>耆老也分享了過去祭典期間的性別分工與一些傳統習俗。依照她的生活經驗，部分祭儀有性別參與上的限制，例如殺牛及捕魚等儀式，女性不能靠近或參與，男性負責部分祭儀工作，女性則主要處理家務及農務。</p><p>在傳統服飾方面，耆老記得過去的服裝大多以黑色為主，後來受到政策及時代變化影響，服飾顏色逐漸變得多樣。</p><p>這些生活習俗反映了耆老所經歷的部落文化，但不同部落、不同時期的規範可能有所差異，也讓我們看見文化會隨著社會環境及世代變化而改變。</p><h4>從熟悉的土地，看見部落歷史的變遷</h4><p>對耆老來說，過去熟悉的部落景象，現在已經有許多不同。以前農田旁的水溝已經不見了，田螺、尖嘴螺及泥鰍也不再像過去那樣容易找到；一些早期的建築及重要空間，也因為拆除或改建而逐漸消失。</p><p>她也提到，嫁到壽豐村後，才知道部落曾經歷過七腳川事件。這段歷史讓她開始認識壽豐村及周邊阿美族部落過去所經歷的事情。</p><p>如今，部落透過環境劇場等方式重新呈現日本殖民時期的歷史，讓更多人有機會認識過去的故事，也讓原本可能逐漸被遺忘的歷史重新受到重視。</p><h4>長輩希望留下的生活智慧</h4><p>談到想與年輕人分享什麼，耆老特別提到過去的「幫工」精神。她希望大家能記得以前居民互相幫忙、共同完成工作的生活方式，因為這不只是工作上的合作，也讓鄰里之間建立深厚的情感與凝聚力。</p><p>此外，她也分享了過去利用自然植物製作掃把的手工技藝。這種掃把可以用來清掃穀物，而且相當乾淨，展現了早期居民善用自然材料製作生活用品的智慧。</p><p>對耆老而言，部落文化不只有祭典、服飾及傳統儀式，也包含日常生活中的互助精神、自然資源運用及手工技藝。</p><h4>從生活記憶認識壽豐村</h4><p>從耆老的分享中，可以看見壽豐村從過去以農業為主的生活型態，逐漸轉變成現在不同產業與生活方式並存的社區。</p><p>過去，居民透過農業、幫工及共同參與祭典建立緊密的關係；現在，農業及傳統生活空間逐漸改變，部落也開始透過文化復振、阿魯巴染及環境劇場等方式，重新找回與土地及歷史的連結。</p><p>這些記憶提醒我們，部落文化不只存在於重要的歷史事件或傳統祭典中，也藏在長輩每天生活過的地方，以及曾經一起工作、一起吃飯、互相幫助的日常裡。</p><p>透過耆老的生命故事，讓年輕一代有機會認識過去的壽豐村，也讓這些逐漸消失的生活記憶，能夠被保存與傳承。</p></div></details>
+<details class="win iv" id="iv5"><summary><span class="ivn">五</span><span class="ivt"><b>居住較久的長者</b><small>在熟悉的生活日常中，看見壽豐村的風景與變化</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>對這位居民而言，壽豐村是從小生活到現在的家。她在這裡居住了68年，熟悉村裡的環境，也記得許多過去的景象。從每天到文健站參加活動、下午回家種田，到教會、山景及過去的神社記憶，這些日常生活與地方故事，都是她對壽豐村最深刻的印象。</p><h4>熟悉的鄰里生活與日常活動</h4><p>在這位居民的記憶中，壽豐村的鄰居彼此大多認識，平常見面也會打招呼、聊天。雖然現在比較少到別人家串門子，因為擔心打擾對方，但居民之間仍保有一定的熟悉感。</p><p>她平時會參加文健站的活動，也會到力拿恆教會。除此之外，鄉公所舉辦的活動也是她經常參與的內容，例如跳舞、村民運動大會及團體活動。有時候還會邀請講師來分享，搭配有獎徵答，讓居民在參與活動的過程中增加互動，獎品通常是一些手作小物。對她來說，這些活動不只是休閒，也提供了與其他居民相聚、交流的機會。</p><h4>文健站是生活中的重要據點</h4><p>文健站是她平時經常前往的地方，一個星期從星期一到星期五，幾乎每天都會去參加活動。</p><p>她的日常生活相當規律，早上到文健站參與活動，下午則回家繼續種田，通常要忙到天黑才回家吃飯。文健站除了提供長者活動，也讓居民有固定的聚會場所。她提到，文健站曾經安排部落染布DIY活動，讓長者親自體驗染布工藝，自己也有參與並製作了染布作品，只是後來把做好的頭巾放到哪裡，已經想不起來了。</p><p>從這些分享可以看見，文健站不只是長者接受服務的地方，也是居民接觸部落文化、參與團體活動及維持日常社交的重要空間。</p><h4>從教會名稱認識地方記憶</h4><p>力拿恆教會也是她平常生活中熟悉的地方。她提到，教會以前叫作「壽山教會」，後來因為名稱的諧音聽起來不太好聽，讓人聯想到「受傷」，因此改用當地的名稱，成為現在的力拿恆教會。</p><p>教會不只是宗教活動的場所，也是居民日常生活及人際交流的一部分。透過這段名稱變化的故事，也能看見居民如何依照地方生活經驗，重新認識及使用熟悉的地名。</p><h4>記憶中的山景與過去的神社</h4><p>談到最喜歡壽豐村的哪個地方，她特別提到自己很欣賞周圍的山景。不同季節及天氣下，山會呈現不同的顏色，讓她覺得很美。</p><p>她也回憶，過去大約民國50年代，天氣不像現在這麼炎熱，曾經看過山上覆蓋著雪的景象。這些自然景色成為她長年生活在壽豐村的重要記憶。除了山景，她對過去的神社也有深刻印象。她記得以前神社位於力拿恆教會附近，當時神社的門就在樓梯前方，通往上方的階梯有一百多階，每次爬上去都相當費力。</p><p>依照她的回憶，民國70年11月25日，神社的門被拆除，教會遷移，後來也設置了雕像。這段記憶呈現出同一個地方在不同時期的空間變化，也反映了壽豐村歷史與居民生活之間的連結。</p><p>她另外提到，過去壽豐火車站後方的橋附近，曾經有與製糖相關的活動。這也讓我們看見，除了農業之外，壽豐過去的生活還與地方交通及產業發展有所關聯。</p><h4>以務農維持生活的日常</h4><p>除了參與文健站活動，務農也是她生活中很重要的一部分。</p><p>她平時會在自己的農地種植蔬菜，曾經種過有機茄子，也種植韭菜、地瓜及野菜等作物，主要都是提供自己和家人食用，並沒有以販售為目的。</p><p>她也分享，有機茄子的生長及採收時間比較長，需要花更多時間照顧；如果不是有機種植，生長及採收速度可能會比較快。</p><p>這些生活經驗呈現出壽豐村部分居民仍保有務農的生活方式。即使農業不一定是主要收入來源，種植蔬菜仍然是日常生活的一部分，也讓居民與土地維持著密切的連結。</p><h4>對現在壽豐村生活的觀察</h4><p>談到目前村裡還需要增加什麼設施或活動，她沒有特別提出明確的需求，但也注意到現在的生活方式正在改變。她提到，最近大家常常在聽AI相關內容，連長者也會接觸AI，顯示科技已逐漸進入不同年齡層的日常生活。</p><p>另一方面，她平時仍會透過文健站、教會及鄉公所活動與其他居民互動。雖然現在比較少到鄰居家串門子，但固定參與活動，仍然是她維持社交生活的重要方式。</p><h4>從長年的生活記憶認識壽豐村</h4><p>在這位居民68年的生活記憶中，壽豐村有熟悉的山景、教會、農地及許多曾經存在的歷史空間。從過去的神社、長長的階梯，到現在的教會與公共活動場所，這些地方隨著時間改變，也留下不同世代的生活故事。</p><p>現在，她的生活仍然與土地及社區緊密連結。早上到文健站參加活動，下午回家種田，偶爾參與教會及鄉公所舉辦的活動，構成了平凡卻充實的日常。</p><p>透過長年居住者的分享，我們看見壽豐村不只是地圖上的一個地點，更是居民長期生活、參與活動及累積回憶的家。這些看似平常的生活故事，也讓我們有機會從不同世代的眼光，認識壽豐村的過去與現在。</p></div></details>
+<details class="win iv" id="iv6"><summary><span class="ivn">六</span><span class="ivt"><b>華山基金會</b><small>日常關懷到資源陪伴，守護偏鄉長者的生活</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>對許多居住在壽豐鄉的長者來說，日常生活中的關心與陪伴，是很重要的支持力量。華山基金會長期投入獨居及弱勢長者服務，透過定期訪視、陪同就醫與物資協助，關心長者的生活狀況，讓有需要的人能獲得適當的幫助。</p><h4>走進壽豐鄉，關心每一位需要幫助的長者</h4><p>華山基金會的服務範圍涵蓋整個壽豐鄉，服務對象主要為65歲以上，或55歲以上的原住民族長者。包含獨居、行動不便、生活無法自理、失智，以及缺乏足夠照顧資源的長者，也會關懷百歲以上的人瑞。</p><p>壽豐鄉共有許多不同部落與村落，受訪服務人員表示，當地長者以阿美族居多，也有客家人及榮民等不同族群。面對年紀較大的原住民族長者，服務人員有時也需要具備基本的阿美族語溝通能力，才能更順利地與長者交流。</p><p>目前服務個案較集中在壽豐村、豐山村及豐裡村，其他較偏遠或靠海的地區也有需要關懷的長者。</p><h4>從生活小事開始，提供長者實際協助</h4><p>華山基金會主要透過關懷訪視、陪同就醫、物資協助等方式服務長者。平時到長者家中訪視時，會關心他們有沒有按時吃飯、吃藥，最近生活是否順利，以及走路和身體健康方面是否需要注意。</p><p>除了日常訪視，也會在端午節、中秋節及農曆年前等節日準備關懷物資，例如端午節送肉粽、中秋節送月餅，農曆年前則準備年菜包，讓長者感受到節日的關心。</p><p>基金會也會結合食物銀行等資源，提供奶粉等生活物資。如果發現長者有經濟上的困難，也會視情況轉介其他適合的單位協助。</p><h4>連結不同資源，讓長者獲得更多支持</h4><p>長者的需求不一定只有物資，有時也涉及醫療、照顧及經濟等問題。當基金會無法單獨處理時，便會與其他單位合作，例如原住民族家庭服務中心、居家服務及長照相關單位，讓長者能獲得更完整的協助。</p><p>受訪服務人員也分享，曾遇過一位生活經濟十分困難、缺乏親屬照顧的長者，每個月僅有四千多元的老人年金，難以維持基本生活。後續便協助個案前往慈濟醫院申請相關身心障礙證明，希望透過不同資源改善長者的生活處境。</p><p>這些服務也讓人看見，長者面對的困難往往不只是一件事，而是需要不同單位共同合作，才能逐步獲得改善。</p><h4>偏鄉服務的困難：人力、交通與經費不足</h4><p>服務壽豐鄉的長者並不容易。受訪服務人員表示，目前據點僅有一位社工，卻需要負責約105位個案，服務範圍又涵蓋整個壽豐鄉。</p><p>有時一天最多需要訪視40位個案，但實際上，花在交通上的時間可能比在長者家中停留的時間還長。尤其前往山區或靠海地區時，交通更加不方便；遇到下雨天，山區也可能有落石風險，因此訪視時間必須配合天候調整。</p><p>除了訪視工作，服務人員也需要負責募款及活動安排。基金會的服務經費有一部分仰賴對外募款，才能購買物資及維持服務。工作時甚至常需要一邊訪視，一邊接聽募款電話，呈現第一線服務人員工作上的忙碌與不易。</p><p>目前據點也有志工協助禮品包裝及活動，但固定參與的成人志工只有少數幾位，仍需要更多人投入。</p><h4>期待更多志工加入，讓偏鄉長者獲得持續照顧</h4><p>談到未來壽豐地區長者服務需要改善的地方，受訪服務人員最希望增加的是人力。若能有更多工作人員及志工投入，就能分擔訪視、活動與物資準備等工作，也能讓服務人員有更多時間陪伴長者。</p><p>基金會也歡迎民眾參與志工服務或提供捐款，透過不同方式支持偏鄉長者。除此之外，受訪者也提到，希望機構周邊的交通與停車環境能更加便利，避免車輛隨意停放而影響人員及訪客進出。</p><p>對華山基金會而言，照顧長者不只是提供物資，更重要的是持續關心他們的生活，並在遇到困難時協助連結資源。透過服務人員、志工及社區單位共同努力，讓壽豐鄉的長者即使生活在較偏遠的地方，也能獲得需要的關懷與支持。</p></div></details>
+<details class="win iv" id="iv7"><summary><span class="ivn">七</span><span class="ivt"><b>壽豐家照中心（社工）</b><small>陪伴家庭照顧者，也看見照顧背後的需要</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>對許多家庭來說，照顧家中長期需要協助的長者、身心障礙者或其他家庭成員，是一段漫長且不容易的過程。壽豐家庭照顧者支持服務據點（以下簡稱家照中心），主要服務對象並不是被照顧者，而是長期承擔照顧責任的家庭照顧者，希望透過陪伴、關懷與資源連結，讓照顧者在照顧家人的同時，也能學習照顧自己。</p><h4>照顧別人的同時，也別忘了照顧自己</h4><p>家照中心提供的服務包含個別訪談、家庭訪視、個案管理、照顧技巧指導、心理支持及支持團體等。當照顧者面臨家庭重大變故，或是不知道如何照顧家人時，社工也會協助尋找適合的資源，必要時與心理諮商單位合作，提供心理上的支持。</p><p>在服務過程中，社工發現許多照顧者容易忽略自己的需求，甚至將自己當成照顧家人的工具，認為自己沒有問題、不需要別人的幫助。但經過評估後，往往才發現他們承受著相當大的身心壓力。因此，家照中心會不斷提醒照顧者：「你也是需要被照顧的人。」</p><p>中心也會依照照顧者的負荷情形安排訪視與關懷，並透過支持團體、團體活動及臨時替代服務，讓照顧者有機會暫時放下照顧責任，獲得休息與支持。</p><h4>每個家庭都有不同的照顧難題</h4><p>在實際服務中，家照中心遇過許多特殊且複雜的家庭情況。例如，曾有被照顧者是植物人，但主要照顧者卻是一名青少年，這類情況就需要與兒少社工共同討論，思考如何兼顧青少年的生活需求與家庭照顧責任。</p><p>另外，也曾遇過因過去歷史事件而對政府及醫療體系極度不信任的家庭。當家中妻子半身癱瘓，丈夫需要長期照顧時，社工在介入過程中必須花更多時間建立信任，甚至透過角色扮演家庭子女的方式，慢慢降低個案的戒心。</p><p>這些經驗讓家照中心看見，每個家庭的照顧處境都不一樣，除了照顧技巧與生活協助之外，照顧者的心理狀態、家庭關係及過去經歷，也都是服務中需要重視的部分。</p><h4>壽豐地區需要更穩定的照顧支持</h4><p>目前壽豐家照中心的服務範圍包含壽豐及鳳林地區，過去也曾涵蓋豐濱。中心平時會與長照單位、醫療院所、社區據點及其他社福機構合作，透過不同單位之間的轉介與資源連結，協助有需要的家庭獲得支持。</p><p>不過，從實際服務經驗來看，壽豐及周邊地區仍面臨一些困難。首先，服務單位與承辦機構若經常更換，容易影響服務的延續性，也不利於工作人員與家庭建立長期信任關係。其次，社工進行家庭訪視時，大多需要自行騎機車前往，有時還會遇到野狗等安全問題，交通與外訪安全都是實際的工作挑戰。</p><p>此外，穩定的人力及經費也是維持服務的重要條件。唯有讓服務單位、人力與經濟來源更加穩定，才能持續陪伴有需要的家庭。</p><h4>讓更多人看見家庭照顧者的需要</h4><p>家照中心認為，家庭照顧者的需求不應該被忽略。許多人長期投入照顧，容易忘記自己的身心狀況，也不一定知道自己可以尋求協助。因此，除了提供實際服務，更重要的是讓居民認識家照中心，知道照顧者本身也有獲得支持的權利。</p><p>目前家照服務多透過醫院個案管理人員或其他單位轉介，直接由家庭打電話尋求協助的情況較少。未來若能讓更多居民認識相關服務，將有助於讓需要幫助的家庭及早獲得支持。</p><p>訪談最後，工作人員也表達了對壽豐地區的期待，希望外界能給予壽豐及周邊地區更多關注，讓地方的照顧需求被看見，也讓家庭照顧者不必獨自承擔所有責任。</p></div></details>
+<details class="win iv" id="iv8"><summary><span class="ivn">八</span><span class="ivt"><b>阿蜜斯工藝坊（前負責人）</b><small>一針一線縫製傳統，讓阿美族文化持續傳承</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>在壽豐村，有一間長期投入阿美族傳統服飾製作的工藝坊——阿蜜斯工藝坊。透過一針一線的縫製，將阿美族的傳統服飾與文化特色融入日常生活，也讓更多人有機會認識原住民族的服飾文化。</p><p>對工藝坊而言，製作服飾不只是工作，更是一種文化的延續。從傳統祭典服飾到現代改良設計，每一件作品都承載著不同的需求與文化意義。</p><h4>從傳統服飾製作，走向工藝文化傳承</h4><p>阿蜜斯工藝坊原本就長期在民間承接傳統服飾製作，到了1990年後，因為公部門有服飾訂製需求，為了方便承接相關訂單，才進一步申請營業登記。</p><p>隨著製作經驗累積，也開始更加深入研究阿美族傳統服飾。原本以為只是製作衣服，但實際投入後才發現，從服裝形式、製作程序到細節處理，都比想像中更加複雜。</p><p>後來，工藝坊逐漸開始開設傳統服飾製作課程，吸引不同地方、不同年齡層的人前來學習。工藝坊的名稱「阿蜜斯」，則是取自阿美族的英文名稱「Amis」，希望透過名稱呈現自身的族群文化。</p><h4>從傳統族服到改良設計，讓服飾融入生活</h4><p>阿蜜斯工藝坊投入服飾製作已超過三十年，主要作品包含阿美族傳統服飾、不同年齡層穿著的背心，以及提供公家機關訂製的服裝。</p><p>除了傳統服飾，也會依照客人的需求進行改良設計，例如喜慶宴會服裝、旗袍，甚至曾經為女兒製作紅色與白色的婚紗。由於本身具有時裝設計及西式製衣的學習背景，因此能夠結合不同製衣方式，製作出符合需求的作品。</p><p>製作材料則包含太子龍、棉、麻及紗等，會依照服裝種類與設計選擇適合的布料。不過，工藝坊也特別強調，傳統祭典所穿著的服飾，仍然需要遵循傳統形式，不能完全以改良服飾取代。因為不同服飾背後都有其文化意義，尤其在重要祭儀中，更需要保留傳統服飾的特色。</p><h4>讓更多人透過學習認識阿美族文化</h4><p>過去工藝坊曾經到縣政府等地方擺攤，展示作品、發送名片，讓更多民眾認識傳統服飾。後來因為缺乏人力協助顧攤，逐漸減少外出擺攤的活動。</p><p>目前主要透過網路訊息及線上報名招收學生，也會與部落協會、學校及其他社區單位合作，讓有興趣的人知道課程資訊。傳統服飾製作課程通常一年舉辦一至兩次，每次約36至72小時，利用假日上課，一天約六小時，並依照學員能夠配合的時間安排。</p><p>參與課程的學員年齡大約從三十多歲到五十多歲，也有孫子、媳婦等家庭成員一起參與。除了部落居民，也有不少外縣市民眾透過網路得知消息後前來學習。</p><h4>傳統服飾的傳承，需要更多年輕世代的參與</h4><p>談到文化傳承，工藝坊希望阿美族的傳統服飾技術能夠繼續流傳下去，讓下一代不只是穿著族服，也能認識服飾背後的文化來源與意義。</p><p>不過，目前年輕世代對於學習服飾製作的興趣相對不高。許多年輕人會參加祭典、練習舞蹈及豐年祭活動，但較少主動學習如何製作傳統服飾，通常是由長輩事先準備好服裝。</p><p>工藝坊也觀察到，有些年輕人在成長過程中，會從家庭生活中聽到長輩介紹傳統服飾的來源、顏色及相關文化知識。這些日常的分享，也是文化傳承的一種方式。</p><p>對工藝坊而言，最希望看到的，就是未來仍有人願意認識、學習並延續這些傳統技術。</p><h4>讓文化被看見，也讓傳統工藝持續發展</h4><p>目前阿蜜斯工藝坊主要透過客人直接訂製、表演服裝需求，以及公所和其他公部門的訂單維持營運。除了原住民族傳統服飾，也有非原住民族民眾訂製背心、情人帶等商品。</p><p>工藝坊認為，傳統服飾雖然經常是在祭典或特殊場合才會使用，但只要有人願意購買、支持，這些服飾製作技術就有機會繼續維持下去。工藝坊目前的經營狀況還算穩定，過去的客人也會介紹親朋好友前來訂製，形成持續的客源。不過，由於目前主要仍由前負責人擔任製作與教學人員，女兒則協助尋找客源，加上年紀漸長，未來如何延續工藝坊的經營與教學，也是需要面對的課題。</p><h4>對未來壽豐村的期待</h4><p>對阿蜜斯工藝坊而言，傳統服飾不只是文化的象徵，也需要實際的經濟支持，才能讓製作技術持續發展。如果沒有人願意購買、學習或支持，傳統工藝也可能逐漸失去延續的機會。因此，讓更多人認識阿美族服飾、願意參與工藝體驗，並支持在地工藝產業，是文化得以持續傳承的重要方式。</p><p>談到未來，工藝坊希望能夠繼續維持目前的製作與教學，讓傳統技術不要中斷，也期待壽豐村未來能變得越來越繁榮，讓地方文化與產業都有更好的發展。</p></div></details>
+<details class="win iv" id="iv9"><summary><span class="ivn">九</span><span class="ivt"><b>壽豐教會（幹事）</b><small>從陪讀與陪伴出發，成為孩子與家庭的支持力量</small></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>在壽豐村，教會除了提供信仰上的陪伴，也長期投入社區服務，特別是兒少課後照顧與弱勢家庭關懷。對許多孩子來說，教會不只是禮拜的場所，也是放學後可以寫功課、吃點心、與同伴相處的地方。</p><p>透過陪讀班、才藝課程及社區合作，壽豐教會逐漸成為地方兒少支持網絡中的一份子，也讓更多家庭在生活中獲得陪伴與協助。</p><h4>從不同教會據點，走到現在的服務空間</h4><p>壽豐教會在地方發展的過程中，曾經有過不同的聚會場所。目前的教會是第三個據點，現址為後來新建的空間，至今已有約八、九年的時間。過去的教會據點則位於壽豐街，以及中山路五段81巷附近，其中第二個據點目前已改為牧師館。</p><p>目前教會的會友包含原住民與漢人，除了壽豐當地居民，也有不少從花蓮市區前來的會友。年齡層則從長者到陪讀班的小朋友都有，呈現不同族群與世代共同參與的樣貌。</p><h4>陪讀班成為孩子放學後的第二個家</h4><p>壽豐教會平日最主要的社區服務之一，就是兒童陪讀班。每週二至週五下午，孩子放學後便會從壽豐國小直接前往教會，大約下午五點多開始參與活動。</p><p>目前陪讀班約有22位孩子，主要由教會總幹事、牧師及其他工作人員共同照顧，有時也會有國立東華大學的學生前來協助。平時除了陪伴孩子完成課業，也會提供點心，讓孩子在放學後有一個可以安心停留的空間。</p><p>此外，教會也與愛基會合作關懷國中生，目前約有5位孩子接受服務。這些孩子大多是從壽豐國小升上國中後，持續獲得相關陪伴與支持。教會每個月第一個星期三也會安排共餐，讓孩子們有機會一起用餐、交流。</p><h4>看見孩子背後的家庭需求</h4><p>在陪伴孩子的過程中，教會觀察到，前來參加陪讀班的孩子，家庭大多有一些需要協助的情況，例如隔代教養、父母離異或單親家庭等。</p><p>因此，陪讀班不只是協助孩子完成作業，更重要的是提供一個穩定的陪伴環境，讓孩子在課後有人可以照顧、有人可以傾聽，也能與其他同伴建立關係。</p><p>對部分家庭而言，課後照顧是一項重要的支持。透過教會持續提供的陪讀服務，可以減輕家長在孩子放學後的照顧壓力，也讓孩子在成長過程中有更多接觸與學習的機會。</p><h4>透過合作，串起不同族群與社區資源</h4><p>壽豐村同時有漢人社區與阿美族山下部落，教會在推動社區服務時，也會與不同單位合作。例如，教會曾與壽農協會合作辦理家庭暴力防治相關課程，也會結合部落文化元素，讓參與者有機會認識在地文化。</p><p>在資源轉介方面，教會也會透過1919等相關服務管道，協助有需要的家庭獲得支持。此外，教會也與救助協會合作，利用現有空間開設跆拳道等課程，提供孩子不同的學習與活動機會。</p><p>這些合作讓教會的服務不只停留在宗教活動，也逐漸與兒少照顧、家庭支持及社區教育產生連結。</p><h4>教會空間成為孩子學習與活動的場所</h4><p>目前教會的空間足以支應日常使用，除了主要的聚會空間，也有樓層可提供不同活動使用。每週二至週五，教會會開放空間供陪讀班孩子使用；另外，三樓也會安排空手道課程，近期也增加了跆拳道活動，讓孩子有更多課業以外的學習選擇。</p><p>不過，在推動服務的過程中，教會仍面臨人力與經費不足的問題。現有設備方面，麥克風數量不足，投影機也已使用多年，雖然目前還能使用，但若能更新設備，將有助於未來活動及課程的進行。</p><h4>對壽豐村未來的期待</h4><p>從壽豐教會的服務經驗可以看見，地方兒少照顧與家庭支持仍有持續投入的需要。尤其對於隔代教養、單親及家庭結構較為複雜的孩子而言，穩定的課後陪伴與社區支持，是成長過程中重要的一環。</p><p>教會也期待未來能持續與地方協會、學校及社福單位合作，讓更多孩子有安全的學習空間，也讓有需要的家庭能夠獲得適當的協助。</p><p>此外，教會也會配合節慶舉辦相關活動，例如聖誕節期間的報佳音，透過節慶活動讓教會與社區居民有更多互動。</p></div></details>
+<details class="win iv" id="iv10"><summary><span class="ivn">十</span><span class="ivt"><b>訪談者們</b></span><span class="ivx" aria-hidden="true"></span></summary><div class="ivb"><p>這次進入壽豐村進行社區探訪與訪談，對我們來說是一次收穫豐富且難忘的學習經驗。透過三週的走訪，我們有機會訪問村長、原家中心及其他福利機構的工作人員，也訪問到長期居住在當地的居民，從不同角度認識壽豐村的歷史、文化、生活樣貌與社區資源。</p><p>訪談過程中，我們很感謝欣<span class="mask" title="名字已部分隱藏">○</span>姐（壽農發展協會成員）一路上的協助。從進入社區前的交流、協助聯繫訪談對象，到帶領我們騎車走訪社區、認識當地環境，都讓我們能更快掌握壽豐村的大致範圍與特色。當訪談進行到一半，遇到不知道該如何繼續提問的時候，欣<span class="mask" title="名字已部分隱藏">○</span>姐也會適時補充問題，幫助我們挖掘更多細節，讓訪談內容更加豐富。</p><p class="note">※ 為保護個人隱私，文中人名已部分隱藏，以「○」表示。</p><p>除了機構訪談，這次能夠與在地居民交流，也是很特別的經驗。透過居民分享過去的生活記憶，我們聽見了許多原本不熟悉的地方歷史與文化。有些居民即使談到較久遠的往事，仍能清楚記得當時的時間、事件與生活細節，讓我們更能想像過去壽豐村的樣貌。也讓我們發現，社區的歷史不只存在於文字或資料中，更保存在居民的生活經驗與記憶裡。</p><p>這次訪談也讓我們看見壽豐村不同面向的發展。即使社區面臨年輕人口外流等挑戰，仍有許多居民、機構與在地工作者持續投入，希望透過文化傳承、福利服務及社區活動，讓地方變得更好。我們也感受到居民對這片土地的情感與認同，無論是在地生活多年的居民，或是後來來到壽豐定居的人，都可能因為對地方的喜愛而願意付出心力。</p><p>當然，這次經驗也讓我們看見自己仍有需要進步的地方。例如，訪談時有時會因為擔心問題不合適、太過突然，或覺得訪談即將結束，而猶豫是否要繼續提問，因而錯過深入了解的機會。也讓我們意識到，除了事前準備訪談問題，更重要的是培養現場觀察、發現問題及靈活追問的能力。未來希望能透過更多實際接觸與練習，讓自己在訪談時更有自信，也能更主動地探索社區議題。</p><p>整體而言，這次壽豐村的社區探訪不只是一次資料蒐集，更讓我們有機會走進居民的日常生活，認識一個原本熟悉卻不真正了解的地方。從機構工作者的服務經驗，到居民口中的歷史故事，每一次交流都讓我們對壽豐村有更深一層的認識。最後，我們也想感謝所有願意接受訪談的機構人員與在地居民，以及協助我們進入社區、提供許多引導與支持的欣<span class="mask" title="名字已部分隱藏">○</span>姐。這些經驗不僅豐富了我們的社區調查，也為未來的課程學習與實習累積了寶貴的基礎。</p></div></details>
+  </div>
+</div></section>
+
+<section class="band screen" id="about"><div class="wrap">
+  <h2 class="sec">關於與授權</h2>
+  <p class="lead">本站使用的資料、字型與程式都是開放授權，並依各授權條款標示出處。</p>
+  <div class="about">
+    <div class="win"><span class="tab s">非官方網站</span>
+      <p>本站為個人製作的非官方網站，與壽豐鄉公所、花蓮縣政府、任何政府機關，以及地圖上出現的店家、品牌或團體皆無關係，也未受其委託或背書。</p>
+      <p>地圖上的店名、品牌名稱僅用來標示地點，相關商標屬於各自的權利人。</p>
+    </div>
+    <div class="win"><span class="tab">免責聲明</span>
+      <p>地圖與資料僅供參考與娛樂，不保證正確、完整或即時。村界為簡化版本，不可作為地籍、測量、產權或任何法律依據；店家可能已遷移或歇業，前往前請自行確認。</p>
+      <p>距離、步數與步行時間皆為估算值（以直線距離、每步約 0.7 公尺、步行時速約 4.5 公里計）。</p>
+    </div>
+    <div class="win full"><span class="tab m">資料、字型與程式授權</span>
+      <div style="overflow-x:auto;margin-top:6px"><table class="lic"><thead><tr><th>項目</th><th>來源</th><th>授權與條件</th></tr></thead><tbody>
+        <tr><td>道路、建物、鐵路、水系、土地利用、地標</td><td>© OpenStreetMap 貢獻者（openstreetmap.org）</td><td>開放資料庫授權 <a href="https://opendatacommons.org/licenses/odbl/">ODbL 1.0</a>。本站附帶的 <a href="osm.json">osm.json</a> 為衍生資料庫，同樣以 ODbL 1.0 提供；再利用時須標示「© OpenStreetMap 貢獻者」並維持相同授權。詳見 <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a>。</td></tr>
+        <tr><td>壽豐村村界</td><td>內政部國土測繪中心村（里）界，經 OpenStreetMap 收錄</td><td>政府資料開放授權條款第 1 版：此開放資料依<a href="https://data.gov.tw/license">政府資料開放授權條款（Open Government Data License）</a>進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。</td></tr>
+        <tr><td>壽豐鄉其他各村村界、花蓮縣鄉鎮界</td><td>內政部國土測繪中心，經 taiwan-atlas 套件（© 2020 Daniel Kao）簡化</td><td>資料同上，依政府資料開放授權條款第 1 版；taiwan-atlas 套件為 MIT 授權。</td></tr>
+        <tr><td>字型 俐方體11號（Cubic 11）</td><td>© ACh-K，取自官方發布 <a href="https://github.com/ACh-K/Cubic-11">github.com/ACh-K/Cubic-11</a>；基於 M⁺ BITMAP FONTS</td><td>SIL Open Font License 1.1，可免費使用（含商用）。授權全文隨字型附於 <a href="fonts/OFL.txt">fonts/OFL.txt</a>；不得單獨販售字型檔。</td></tr>
+        <tr><td>繪圖程式庫 D3.js 7.9.0</td><td>© Mike Bostock，經 cdnjs 載入</td><td>ISC 授權。</td></tr>
+        <tr><td>像素圖示、小勇者、吉祥物小蜆、標題風景、版面設計</td><td>本站原創</td><td>未使用任何現有遊戲的角色、圖像或素材。</td></tr>
+      </tbody></table></div>
+      <p style="margin-top:12px" id="stamp">OpenStreetMap 資料擷取日期：</p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-block:22px"><div class="wrap">
+  <span>壽豐村冒險地圖・非官方個人網站</span>
+  <span>地圖資料 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 貢獻者</a>・村界 © 內政部國土測繪中心・字型 俐方體11號（OFL）</span>
+  <a href="#start">◀ 回到標題畫面</a>
+</div></footer>
+
+<dialog id="pd" aria-labelledby="pdT"><div class="win" id="pdBody"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const R = 6371.0088, HOME = "壽豐村";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (x, d=2) => x.toLocaleString("zh-TW", {minimumFractionDigits:d, maximumFractionDigits:d});
+const hav = (a, b) => { const r = Math.PI/180, dl = (b[1]-a[1])*r, dn = (b[0]-a[0])*r; const h = Math.sin(dl/2)**2 + Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+const km = d => d < 1 ? Math.round(d*1000) + " 公尺" : fmt(d, 2) + " 公里";
+const steps = d => Math.round(d*1000/0.7);
+const walk = d => `約 ${steps(d).toLocaleString("zh-TW")} 步，步行 ${Math.max(1, Math.round(d*1000/75))} 分`;
+const store = { get(k, v) { try { const x = localStorage.getItem(k); return x ? JSON.parse(x) : v; } catch { return v; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+// ---------- pixel art (original) ----------
+const PAL = {k:"#3d2414", K:"#14101c", w:"#ffffff", y:"#ffd84a", Y:"#e0a820", r:"#e0453a", R:"#9a2a22", b:"#4a7ae8", B:"#2a4aa8", g:"#4fb848", n:"#8a5a2a", N:"#5a3a1e", o:"#f08a2a", p:"#ff86b0", s:"#a8aec0", S:"#6a7088", c:"#7fe0f0", f:"#f7dcb0", e:"#fff4dc"};
+const ICON = {
+  "交通":     ["..kkkkkk..",".kSSSSSSk.",".kcccccck.",".kcccccck.",".kSSSSSSk.",".kySSSSyk.",".kSSSSSSk.","..kkkkkk..",".kk....kk.","kk......kk"],
+  "公共設施":  ["....kyy...","....kyyy..","....k.....","..kkkkkk..",".kRRRRRRk.","kkkkkkkkkk",".kekekeke.",".kekekeke.",".kekekeke.","kkkkkkkkkk"],
+  "學校":     [".kkkkkkkk.","kwwwwkgggk","kwSSwkgggk","kwwwwkgggk","kwSSwkgggk","kwwwwkgggk","kwwwwkgggk",".kkkkkkkk.","..........",".........."],
+  "宗教":     ["....kk....","...kyyk...",".kkrrrrkk.","krrrrrrrrk",".kkkkkkkk.","..kykkyk..","..kyRRyk..","..kyRRyk..",".kkkkkkkk.","kNNNNNNNNk"],
+  "醫療":     ["...kkkk...","...kwwk...","...kkkk...","..kwwwwk..",".kwwrrwwk.",".kwrrrrwk.",".kwwrrwwk.",".kppppppk.","..kkkkkk..",".........."],
+  "餐飲":     ["......n...",".....n..n.","....n..n..","kkkkkkkkkk","kwwwwwwwwk","kwewwewwek",".koooooook","..kooooook","...kkkkkk.",".........."],
+  "社會福利": ["....kk....","...kook...","..kooook..",".kooooook.","kkkkkkkkkk",".kerrerrek",".kerrrrrek",".keerrreek",".keeereeek","kkkkkkkkkk"],
+  "文化":     ["kkkkkkkkkk","kNNNNNNNNk",".kooooook.",".kooyyook.",".koyooyok.",".kyooooyk.",".koyooyok.",".kooyyook.",".kooooook.",".kkkkkkkk."],
+  "購物":     ["...kkkk...","....kk....","..kkyykk..",".kyyyyyyk.","kyyykkyyyk","kyykyyyyyk","kyyykkyyyk","kyyyyykyyk",".kyykkyyk.","..kkkkkk.."],
+  "住宿":     ["....kk....","...kbbk...","..kbbbbk..",".kbbBBbbk.","kkkkkkkkkk",".keeeeeek.",".kekkeeek.",".kekkekek.",".kekkeeek.",".kkkkkkkk."],
+  "景點與歷史": ["..........",".kkkkkkkk.","knnnnnnnnk","kNNNNNNNNk","kkkkyykkkk","knnnyyynnk","knnnnynnnk","knnnnnnnnk","kkkkkkkkkk",".........."]
+};
+const HERO = ["...kkkk...","..kNNNNk..","..kNffNk..","..kfkfkk..","..kffffk..",".kkbbbbkk.","kfkbbbbkfk",".kkbyybkk.","..kbbbbk..","..kBkkBk..","..kNk.kNk.","..kk..kk.."];
+const CLAM = ["....kkkk....","..kkyyyykk..",".kyywyyyYyk.","kyyYyyyYyyyk","kyYyyyYyyyYk","kkkkkkkkkkkk","kfkffffffkfk","kpffffkfffpk",".kffffffffk.","..kkkkkkkk.."];
+const CATS = Object.keys(ICON);
+function sprite(rows, ox = 0, oy = 0) { let s = ""; rows.forEach((r, y) => { let x = 0; while (x < r.length) { const ch = r[x]; let n = 1; while (r[x+n] === ch) n++; if (PAL[ch]) s += `<rect x="${x+ox}" y="${y+oy}" width="${n}" height="1" fill="${PAL[ch]}"/>`; x += n; } }); return s; }
+$("sym").innerHTML = CATS.map((c, i) => `<symbol id="ic${i}" viewBox="0 0 10 10" shape-rendering="crispEdges">${sprite(ICON[c])}</symbol>`).join("")
+  + `<symbol id="hero" viewBox="0 0 10 12" shape-rendering="crispEdges">${sprite(HERO)}</symbol><symbol id="clam" viewBox="0 0 12 10" shape-rendering="crispEdges">${sprite(CLAM)}</symbol>`;
+const icon = c => `<svg viewBox="0 0 10 10" aria-hidden="true"><use href="#ic${CATS.indexOf(c)}"/></svg>`;
+
+// ---------- title scene ----------
+{
+  let s = "", seed = 7; const rnd = () => (seed = seed*16807 % 2147483647) / 2147483647;
+  const rect = (x, y, w, h, f) => s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  [["#8fd3ff",0,40],["#a3dcff",40,22],["#bce6ff",62,16],["#d6f0ff",78,12]].forEach(b => rect(0, b[1], 320, b[2], b[0]));
+  for (let y = -8; y <= 8; y++) { const w = Math.round(Math.sqrt(64 - y*y)); rect(268 - w, 60 + y, w*2, 1, y < -3 ? "#fff3b0" : "#ffe27a"); }
+  const cloud = (x, y) => { rect(x+4, y, 14, 3, "#fff"); rect(x, y+3, 26, 4, "#fff"); rect(x+2, y+7, 20, 2, "#e6f4ff"); };
+  cloud(24, 40); cloud(150, 30); cloud(222, 46); cloud(92, 56);
+  const ridge = (x0, x1, base, peak, col, shade) => { for (let x = x0; x < x1; x += 2) { const t = (x - x0)/(x1 - x0), h = Math.round(peak*(Math.sin(t*Math.PI)**.8)*(0.82 + .18*Math.sin(x*.21) + .1*Math.sin(x*.07))); rect(x, base - h, 2, h, col); if (h > 6 && Math.sin(x*.13) > .3) rect(x, base - h + 2, 2, Math.min(6, h - 2), shade); } };
+  ridge(-30, 190, 104, 40, "#7e8fd6", "#6d7ec6"); ridge(200, 360, 104, 22, "#93a8dc", "#8297cf");
+  ridge(-10, 150, 108, 14, "#4f9a54", "#468c4b"); ridge(170, 330, 108, 9, "#5aa95a", "#4f9a54");
+  rect(0, 106, 320, 54, "#8cc957");
+  for (let y = 108; y < 160; y += 3) rect(0, y, 320, 1, "#78b444");
+  for (let i = 0; i < 4; i++) { const x = 18 + i*22, y = 128 + (i % 2)*8; rect(x, y, 18, 8, "#3a7fd0"); rect(x+1, y+1, 16, 6, "#4a9be0"); rect(x+3, y+3, 5, 1, "#c8ecff"); }
+  rect(0, 117, 320, 4, "#9a7a5a"); for (let x = 0; x < 320; x += 4) rect(x, 117, 2, 4, "#6b4a2a"); rect(0, 117, 320, 1, "#d0d0dc"); rect(0, 120, 320, 1, "#d0d0dc");
+  const roofs = ["#e0453a","#4a7ae8","#f08a2a","#9a6ae0","#e0453a","#4cc38a"];
+  [[176,100],[190,103],[206,99],[222,102],[238,100],[254,104]].forEach(([x, y], i) => { rect(x, y+4, 12, 8, "#fff4dc"); rect(x-1, y, 14, 5, roofs[i]); rect(x-1, y+4, 14, 1, "#3d2414"); rect(x+5, y+8, 3, 4, "#8a5a2a"); rect(x+2, y+6, 2, 2, "#7fe0f0"); });
+  rect(272, 98, 20, 3, "#e0453a"); rect(270, 97, 3, 2, "#ffd84a"); rect(291, 97, 3, 2, "#ffd84a"); rect(274, 101, 16, 9, "#fff4dc"); rect(276, 102, 3, 8, "#e0453a"); rect(285, 102, 3, 8, "#e0453a"); rect(280, 104, 4, 6, "#8a5a2a");
+  for (let i = 0; i < 9; i++) { const x = Math.round(rnd()*300), y = 112 + Math.round(rnd()*40); rect(x, y, 2, 2, "#a8dc6a"); }
+  for (let i = 0; i < 26; i++) { const t = i/25, x = Math.round(150 + t*-60 + Math.sin(t*5)*6), y = 160 - Math.round(t*38); rect(x, y, 10, 2, "#e8cf96"); }
+  const train = `<g class="train">${sprite(["..kkkkkkkkkkkkkk.kkkkkkkkkkkkkk.kkkkkkkkkkkkkk","kkeeeeeeeeeeeeek.keeeeeeeeeeeek.keeeeeeeeeeeek","kccekcckcckcckck.kcckcckcckccek.kcckcckcckccek","kccekcckcckcckck.kcckcckcckccek.kcckcckcckccek","kooooooooooooook.kooooooooooook.kooooooooooook","keeeeeeeeeeeeeek.keeeeeeeeeeeek.keeeeeeeeeeeek","kkkkkkkkkkkkkkkk.kkkkkkkkkkkkkk.kkkkkkkkkkkkkk","..kSk......kSk.....kSk....kSk.....kSk....kSk.."].map(r => [...r].reverse().join("")), -30, 109)}</g>`;
+  s += train;
+  { const p0 = s.length; // portrait-only extras: on tall phones only the middle of the scene shows
+    for (let y = -6; y <= 6; y++) { const w = Math.round(Math.sqrt(36 - y*y)); rect(181 - w, 70 + y, w*2, 1, y < -2 ? "#fff3b0" : "#ffe27a"); }
+    cloud(118, 66); cloud(150, 80);
+    const bird = (x, y) => { rect(x, y, 2, 1, "#3d2414"); rect(x+2, y+1, 1, 1, "#3d2414"); rect(x+3, y, 2, 1, "#3d2414"); };
+    bird(140, 61); bird(147, 58); bird(133, 64);
+    s = s.slice(0, p0) + `<g class="pt">` + s.slice(p0) + `</g>`; }
+  s += `<use href="#hero" x="104" y="134" width="10" height="12"/><use href="#clam" x="117" y="139" width="9" height="7.5"/>`;
+  $("scene").innerHTML = s;
+  const sc = $("scene").parentElement, mn = $("menu");
+  const fit = () => sc.style.setProperty("--mh", Math.max(0, sc.clientHeight - mn.offsetTop - 26) + "px");
+  new ResizeObserver(fit).observe(sc); fit();
+}
+
+// ---------- map tiles ----------
+function tile(rows, pal) { const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length; const x = c.getContext("2d");
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, j, 1, 1); } })); return c; }
+const TILES = {
+  grass: [["GGGGGGGG","GGgGGGGG","GGGGGGlG","GGGGGGGG","GGGGgGGG","GlGGGGGG","GGGGGGGG","GGGGGGgG"], {G:"#6cc451",g:"#5cb547",l:"#8ad66a"}],
+  farm:  [["FFFFFFFF","ffffffff","FFFFFFFF","FFFhFFFF","FFFFFFFF","ffffffff","FFFFFFFF","FhFFFFFF"], {F:"#b4e06a",f:"#93c94f",h:"#d4f090"}],
+  wood:  [["dddddddddddddddd","ddTTTddddddddddd","dTTtTTdddddddddd","dTTTTTdddddddddd","ddTTTddddddddddd","dddndddddddddddd","dddddddddTTTdddd","ddddddddTTtTTddd","ddddddddTTTTTddd","dddddddddTTTdddd","ddddddddddnddddd","dddddddddddddddd"], {d:"#3f9b3d",T:"#4fb848",t:"#92dc6a",n:"#6b4a2a"}],
+  park:  [["GGGGGGGG","GGrGGGGG","GGGGGGGG","GGGGGyGG","GGGGGGGG","GyGGGGGG","GGGGGGrG","GGGGGGGG"], {G:"#7cd25e",r:"#ff86b0",y:"#ffe066"}],
+  res:   [["PPPPPPPq","PPPPPPPq","PPPPPPPq","qqqqqqqq","PPPqPPPP","PPPqPPPP","PPPqPPPP","qqqqqqqq"], {P:"#efe4c8",q:"#dccda6"}],
+  yard:  [["DDDDDDDD","DDeDDDDD","DDDDDDDD","DDDDDeDD","DDDDDDDD","DeDDDDDD","DDDDDDeD","DDDDDDDD"], {D:"#dbb87a",e:"#c29e5e"}],
+  edu:   [["SSSSSSSS","SSSSsSSS","SSSSSSSS","SsSSSSSS","SSSSSSSS","SSSSSSsS","SSSSSSSS","SSSsSSSS"], {S:"#f2e0a0",s:"#dcc47e"}],
+  cem:   [["CCCCCCCC","CCCCCCCC","CCCwCCCC","CCwwwCCC","CCCwCCCC","CCCwCCCC","CCCCCCCC","CCCCCCCC"], {C:"#a6bb9e",w:"#eef0e6"}],
+  mil:   [["MMMMMMMM","MMmMMMMM","MMMMMMMM","MMMMMmMM","MMMMMMMM","MmMMMMMM","MMMMMMmM","MMMMMMMM"], {M:"#c9a283",m:"#b08868"}],
+  water: [["WWWWWWWW","WWWWWWWW","WwwWWWWW","WWWWWWWW","WWWWWWWW","WWWWWwwW","WWWWWWWW","WWWWWWWW"], {W:"#3f95e0",w:"#b4e4ff"}],
+  aqua:  [["WWWWWWWW","WWWWWWWW","WwwWWWWW","WWWWWWWW","WWWWWWWW","WWWWWwwW","WWWWWWWW","WWWWWWWW"], {W:"#5aaeea",w:"#d8f2ff"}],
+  fog:   [["k.",".."], {k:"rgba(255,255,255,.55)"}]
+};
+const ROOF = ["#e0453a","#4a7ae8","#f08a2a","#9a6ae0","#ff86b0","#4cc38a","#e0a820"];
+const LAYERS = [["land","地形"],["bld","房屋"],["water","河川水路"],["road","道路"],["rail","鐵路"],["poi","地標"],["lab","地名路名"],["fog","村外薄霧"]];
+const RCLS = {pri:"省道", ter:"縣道、鄉道", min:"一般道路", svc:"巷道", trk:"產業道路", path:"步道"};
+const RSTY = {pri:[9,"#7a6a55","#f2ead8"], ter:[7,"#8a6238","#f6dc96"], min:[5,"#8a6238","#ecd29c"], svc:[3.5,"#9a7848","#ecd29c"], trk:[2.5,null,"#c9a46a"], path:[1.6,null,"#fff0c4"]};
+const KEY = /^(壽豐車站|壽豐鄉公所|壽豐郵局|壽豐鄉衛生所|壽豐鄉圖書館|中山公園|壽豐分駐所|全聯福利中心|國聖廟)$/;
+
+// ---------- quests (real landmarks; distances computed from data) ----------
+let QUESTS = [
+  {"id": "q1", "t": "新手任務：出發！", "d": "到壽豐車站", "s": ["壽豐車站"]},
+  {"id": "q2", "t": "寄一封信給朋友", "d": "到壽豐郵局", "s": ["壽豐車站", "壽豐郵局"]},
+  {"id": "q3", "t": "補給時間", "d": "到全聯福利中心", "s": ["壽豐車站", "全聯福利中心"]},
+  {"id": "q4", "t": "知識之塔", "d": "到壽豐鄉公所、鄉立圖書館", "s": ["壽豐車站", "壽豐鄉公所", "壽豐鄉圖書館"]},
+  {"id": "q5", "t": "森林探索", "d": "到中山公園", "s": ["壽豐車站", "中山公園"]},
+  {"id": "q6", "t": "美食蒐集", "d": "到壽豐肉羹麵、壽豐小吃", "s": ["壽豐車站", "壽豐肉羹麵", "壽豐小吃"]},
+  {"id": "q7", "t": "長者的聚會所", "d": "到壽豐文健站，認識長者平時參與的活動。", "s": ["壽豐車站", "壽豐文化健康站"]},
+  {"id": "q8", "t": "部落交流基地", "d": "到山下基地共享空間，認識部落文化推廣與社區交流。", "s": ["壽豐車站", "山下基地1214"]},
+  {"id": "q9", "t": "校園周邊探險", "d": "到壽豐國小周邊，看看學校與社區生活的連結。", "s": ["壽豐車站", "壽豐國小"]},
+  {"id": "q10", "t": "夜市尋寶趣", "d": "到壽豐夜市，感受地方居民的日常生活。", "s": []},
+  {"id": "q11", "t": "廣場集合！", "d": "到全民廣場，想像居民們一起參與活動的熱鬧場景。", "s": ["壽豐車站", "全民廣場"]},
+  {"id": "q12", "t": "市場補給站", "d": "到天橋下的菜市場，看看居民平時採買與生活的地方。", "s": ["壽豐車站", "壽豐菜攤"]},
+  {"id": "q13", "t": "公園散步任務", "d": "到中山公園，認識這個地方的空間變遷。", "s": ["壽豐車站", "中山公園"]},
+  {"id": "q14", "t": "教會探訪", "d": "到力拿恆教會，認識教會與居民日常生活的關係。", "s": ["壽豐車站", "力拿恆教會"]},
+  {"id": "q15", "t": "社區生活觀察家", "d": "走訪壽豐村，找出三個居民平時會使用的生活空間。\n如：球場、文健站。", "s": []},
+  {"id": "q16", "t": "柿子故鄉探險家", "d": "到山下基地共享空間，探索 Ci Alupalan「很多柿子的地方」的文化故事。", "s": ["壽豐車站", "山下基地1214"]},
+  {"id": "q17", "t": "染出部落色彩", "d": "到山下基地，參與一次阿魯巴染體驗。", "s": ["壽豐車站", "山下基地1214"]},
+  {"id": "q18", "t": "手作小達人", "d": "體驗一次捺染或槌染DIY，完成自己的染布作品。", "s": []},
+  {"id": "q19", "t": "傳統服飾探索", "d": "到阿蜜斯工藝坊，欣賞阿美族傳統服飾。", "s": ["壽豐車站", "阿蜜斯工藝坊"]},
+  {"id": "q20", "t": "農村風景收藏家", "d": "到壽豐村周邊的農田拍一張風景照。", "s": []},
+  {"id": "q21", "t": "一針一線的文化", "d": "參與一次傳統服飾或縫紉相關體驗課程（需事先確認開課）。", "s": []},
+  {"id": "q22", "t": "部落歷史小旅行", "d": "到山下部落走走，探索部落的歷史與生活環境。", "s": []},
+  {"id": "q23", "t": "文化劇場觀賞家", "d": "參與一次部落環境劇場活動。", "s": []},
+  {"id": "q24", "t": "青年文化同樂會", "d": "參與一次部落青年或文化交流活動。", "s": []},
+  {"id": "q25", "t": "愛心探訪任務", "d": "參與一次華山基金會的志工關懷活動。", "s": []},
+  {"id": "q26", "t": "愛心補給任務", "d": "參與一次物資整理或節慶關懷物資包裝活動。", "s": []},
+  {"id": "q27", "t": "孩子的第二個家", "d": "到壽豐教會，認識兒童陪讀班。", "s": ["壽豐車站", "壽豐長老教會"]},
+  {"id": "q28", "t": "課後陪伴小幫手", "d": "參與一次教會課後陪讀志工活動（需事先聯繫）。", "s": []},
+  {"id": "q29", "t": "運動小健將", "d": "到壽豐村的運動球場，體驗一次球類活動。", "s": []},
+  {"id": "q30", "t": "親子同樂日", "d": "到壽豐村的公園或廣場，與家人朋友一起進行簡單遊戲。", "s": []},
+  {"id": "q31", "t": "社區活動參加者", "d": "參與一次鄉公所或社區舉辦的居民活動。", "s": []},
+  {"id": "q32", "t": "老地方新發現", "d": "到一處曾經聽長輩分享過的地方，實際走訪看看。", "s": []},
+  {"id": "q33", "t": "山景收藏家", "d": "到壽豐村找一處可以欣賞山景的地方，拍下一張照片。", "s": []},
+  {"id": "q34", "t": "老街散步趣", "d": "到壽豐街走走，感受地方街道與生活風景。", "s": []},
+  {"id": "q35", "t": "田野觀察員", "d": "到壽豐村周邊農田走走，欣賞農村景色（請走合法開放道路）。", "s": []},
+  {"id": "q36", "t": "社區好幫手", "d": "參加一次社區環境整理或清潔活動。", "s": []},
+  {"id": "q37", "t": "圖書館小讀者", "d": "到壽豐鄉立圖書館看書或借一本書。", "s": ["壽豐車站", "壽豐鄉圖書館"]},
+  {"id": "q38", "t": "地方小店探訪", "d": "走進一家壽豐村內的小店，買一樣喜歡的東西。", "s": []},
+  {"id": "q39", "t": "在地好物採買趣", "d": "到壽豐菜攤，向在地小農或部落居民買一樣在地農產品。", "s": ["壽豐車站", "壽豐菜攤"]},
+  {"id": "q40", "t": "壽豐探索達人", "d": "完成任意20項探索任務，解鎖壽豐村探索大師成就！", "s": []}
+];
+const BADGES = [
+  {n:"初來乍到", d:"完成第一個地點探索（隨意一個任務）", q:[], need:1, any:true},
+  {n:"文化探索家", d:"完成五個文化任務（任務 8、16–20、23、24、32，其中五個）", q:[8,16,17,18,19,20,23,24,32], need:5},
+  {n:"傳統工藝達人", d:"完成阿魯巴染或服飾任務（任務 17–19、21，其一即可）", q:[17,18,19,21], need:1},
+  {n:"社區關懷使者", d:"完成 3 個社區服務任務（任務 25、26、28、31、36，其中三個）", q:[25,26,28,31,36], need:3},
+  {n:"歷史記憶收藏家", d:"完成歷史與長者故事任務（任務 13、16、22、32、34，其一即可）", q:[13,16,22,32,34], need:1},
+  {n:"壽豐探索達人", d:"完成任意 20 項探索任務（與任務 40 等同）", q:[], need:20, any:true},
+  {n:"壽豐探索大師", d:"完成全部 40 個任務", q:[], need:40, all:true}
+];
+
+// ---------- state ----------
+let D, O, feats, homeF, townF, k0 = 1, T = d3.zoomIdentity, W = 0, H = 0, PX = 3, pats = {};
+let sel = {t:"v", n:HOME}, measuring = false, pts = [], view = "home", last = null, catOn = null, hero = null, hoverRoad = null, staP;
+const vis = Object.fromEntries(LAYERS.map(l => [l[0], true]));
+const stage = d3.select("#stage"), box = $("stage"), cv = $("cv"), ctx = cv.getContext("2d"), ov = d3.select("#ov");
+const proj = d3.geoMercator(), P = c => proj(c);
+const dec = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i]/1e5 + O.x0, a[i+1]/1e5 + O.y0]); return o; };
+const proR = r => { const a = new Float32Array(r.length*2); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; r.forEach((c, i) => { const p = P(c); a[i*2] = p[0]; a[i*2+1] = p[1]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); a.b = [x0, y0, x1, y1]; return a; };
+const polys = g => (g.type === "Polygon" ? [g.coordinates] : g.coordinates);
+ov.html(`<g id="lab"></g><g class="meas" id="meas"></g><g id="poi"></g><g id="heroG"></g>`);
+
+const zoom = d3.zoom().scaleExtent([.4, 80]).on("zoom", e => { T = e.transform; schedule(); });
+stage.call(zoom).on("dblclick.zoom", null);
+let raf = 0; const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); overlay(); mini(); }); };
+function fitBounds(b, fill = .9, ms = 700) {
+  if (!W) return;
+  const [[x0,y0],[x1,y1]] = b, k = Math.min(80, fill/Math.max((x1-x0)/W, (y1-y0)/H, 1e-9));
+  const t = d3.zoomIdentity.translate(W/2, H/2).scale(k).translate(-(x0+x1)/2, -(y0+y1)/2);
+  (ms && !matchMedia("(prefers-reduced-motion: reduce)").matches ? stage.transition().duration(ms) : stage).call(zoom.transform, t);
+}
+const fb = f => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; polys(f.geometry).flat(2).forEach(c => { const p = P(c); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); return [[x0,y0],[x1,y1]]; };
+const around = (c, m) => { const p = P(c), q = P([c[0] + m/(111320*Math.cos(c[1]*Math.PI/180)), c[1]]); const r = q[0] - p[0]; return [[p[0]-r, p[1]-r], [p[0]+r, p[1]+r]]; };
+function goView(ms = 700) {
+  if (view === "home") fitBounds(fb(homeF), .62, ms);
+  else if (view === "town") fitBounds(fb(townF), .95, ms);
+  else if (view === "sta") fitBounds(around(staP, 300), .95, ms);
+  else if (view.c) fitBounds(around(view.c, 170), .95, ms);
+  else if (view.b) fitBounds(view.b, .8, ms);
+  else if (view.rs) { const q = view.rs.flatMap(r => r.R.map(P)); fitBounds([[d3.min(q, v => v[0]), d3.min(q, v => v[1])], [d3.max(q, v => v[0]), d3.max(q, v => v[1])]], .8, ms); }
+  else fitBounds(fb(view), .7, ms);
+}
+
+function layout() {
+  W = box.clientWidth; H = box.clientHeight;
+  if (!W || !H || !D) return;
+  PX = W < 640 ? 2 : 3;
+  cv.width = Math.ceil(W/PX); cv.height = Math.ceil(H/PX); ctx.imageSmoothingEnabled = false;
+  ov.attr("viewBox", `0 0 ${W} ${H}`);
+  proj.fitExtent([[10,10],[W-10,H-10]], townF);
+  const hb = fb(homeF); k0 = .62/Math.max((hb[1][0]-hb[0][0])/W, (hb[1][1]-hb[0][1])/H);
+  feats.forEach(f => f.A = polys(f.geometry).map(pl => pl.map(proR)));
+  O.land.forEach(l => l.A = l.R.map(proR));
+  O.bldA = O.bldR.map((r, i) => { const a = proR(r); a.c = ROOF[(i*7919) % ROOF.length]; return a; });
+  O.wl.forEach(w => w.A = proR(w.R)); O.rail.forEach(r => r.A = proR(r.R)); O.road.forEach(r => r.A = proR(r.R));
+  for (const k in TILES) pats[k] = ctx.createPattern(tile(...TILES[k]), "repeat");
+  d3.select("#mini").attr("data-ok", null);
+  goView(0); schedule();
+}
+
+function render() {
+  if (!D || !W || !pats.grass) return;
+  const c = ctx, w = cv.width, h = cv.height, s = T.k/PX, tx = T.x/PX, ty = T.y/PX, rel = T.k/k0;
+  const vb = [-tx/s, -ty/s, (w-tx)/s, (h-ty)/s];
+  const seen = b => !(b[2] < vb[0] || b[0] > vb[2] || b[3] < vb[1] || b[1] > vb[3]);
+  const anchor = p => { p.setTransform(new DOMMatrix([1,0,0,1,Math.round(tx),Math.round(ty)])); return p; };
+  const ring = (a, close) => { c.moveTo(a[0]*s+tx, a[1]*s+ty); for (let i = 2; i < a.length; i += 2) c.lineTo(a[i]*s+tx, a[i+1]*s+ty); if (close) c.closePath(); };
+  const line = (lw, col, dash) => { c.lineWidth = lw; c.strokeStyle = col; c.setLineDash(dash || []); c.stroke(); };
+  c.setTransform(1,0,0,1,0,0); c.lineJoin = "round"; c.lineCap = "round";
+  c.fillStyle = anchor(pats.grass); c.fillRect(0, 0, w, h);
+  const z = Math.max(.5, Math.min(3, Math.pow(rel, .5)));
+  if (vis.land) for (const [k, ls] of d3.group(O.land, l => l.k)) {
+    c.beginPath(); ls.forEach(l => l.A.forEach(a => { if (seen(a.b)) ring(a, true); })); c.fillStyle = anchor(pats[k] || pats.grass); c.fill("evenodd");
+    if (k === "aqua" || k === "water") line(Math.max(1, z*.8), "#2a6fb8"); else if (k === "wood" || k === "farm") line(1, "#00000018");
+  }
+  if (vis.water) ["drn","riv"].forEach(k => { c.beginPath(); O.wl.filter(x => x.k === k).forEach(x => { if (seen(x.A.b)) ring(x.A); }); const lw = (k === "riv" ? 3.2 : 1.6)*z; line(lw + 1.4, "#2a6fb8"); line(lw, "#5aaeea"); });
+  if (vis.road) {
+    const order = ["path","trk","svc","min","ter","pri"];
+    for (const pass of [0, 1]) order.forEach(k => { const [lw, cs, fl] = RSTY[k], wpx = lw*z*.55; if (pass === 0 && !cs) return;
+      c.beginPath(); O.road.forEach(r => { if (r.k === k && seen(r.A.b)) ring(r.A); });
+      if (pass === 0) line(wpx + 2, cs); else line(wpx, fl, k === "trk" ? [3, 2] : k === "path" ? [1, 2] : null); });
+    const hl = sel.t === "r" ? O.road.filter(r => r === sel.r || (sel.r.n && r.n === sel.r.n)) : [];
+    if (hoverRoad && !hl.includes(hoverRoad)) hl.push(hoverRoad);
+    if (hl.length) { c.beginPath(); hl.forEach(r => ring(r.A)); const wpx = RSTY[hl[0].k][0]*z*.55; line(wpx + 4, "#3d2414"); line(wpx + 1, "#ff7aa2"); }
+  }
+  if (vis.rail) { c.beginPath(); O.rail.forEach(r => { if (seen(r.A.b)) ring(r.A); }); line(3*z + 1, "#4a3424"); line(2.4*z, "#8a6a4a", [1, 1.5]); line(Math.max(1, .8*z), "#e4e4ee"); }
+  if (vis.bld && rel > .4) {
+    for (const [col, as] of d3.group(O.bldA.filter(a => seen(a.b)), a => a.c)) { c.beginPath(); as.forEach(a => ring(a, true)); c.fillStyle = col; c.fill(); }
+    if (s > .9) { c.beginPath(); O.bldA.forEach(a => { if (seen(a.b)) ring(a, true); }); line(1, "#3d2414"); }
+  }
+  if (vis.fog) { c.beginPath(); c.rect(0, 0, w, h); homeF.A.forEach(pl => pl.forEach(a => ring(a, true))); c.fillStyle = "rgba(236,240,255,.22)"; c.fill("evenodd"); c.fillStyle = anchor(pats.fog); c.fill("evenodd"); }
+  c.beginPath(); feats.forEach(f => { if (f !== homeF) f.A.forEach(pl => pl.forEach(a => ring(a, true))); }); line(1, "rgba(61,36,20,.55)", [3, 3]);
+  if (sel.t === "v" && sel.n !== HOME) { c.beginPath(); feats.find(f => f.p.n === sel.n).A.forEach(pl => pl.forEach(a => ring(a, true))); line(4, "#3d2414"); line(2, "#4aa3e8"); }
+  c.beginPath(); homeF.A.forEach(pl => pl.forEach(a => ring(a, true))); line(5, "#3d2414"); line(3, "#ff7aa2"); line(1, "#ffffff", [2, 5]);
+  c.setLineDash([]);
+}
+
+function placer() { const bx = []; return (x, y, w, h) => { if (x < 4 || y < 60 || x+w > W-64 || y+h > H-40) return false; for (const o of bx) if (x < o[2] && x+w > o[0] && y < o[3] && y+h > o[1]) return false; bx.push([x, y, x+w, y+h]); return true; }; }
+function overlay() {
+  if (!D || !W || !homeF.p.lp) return;
+  const rel = T.k/k0, pt = c => T.apply(P(c)), fit = placer(), labs = [], tw = s => s.length*16 + 4;
+  const shown = vis.poi ? O.poi.filter(p => (rel > .9 || KEY.test(p.n)) && (!catOn || p.c === catOn)) : [];
+  const big = p => KEY.test(p.n) || (sel.t === "p" && sel.p === p);
+  d3.select("#poi").selectAll("g.mk").data(shown, d => d.n).join(en => { const g = en.append("g").attr("class", "mk"); g.append("ellipse").attr("class", "sh"); g.append("use"); return g; })
+    .classed("on", d => sel.t === "p" && sel.p === d)
+    .each(function (d) { const [x, y] = pt([d.x, d.y]), z = big(d) ? 30 : 20, g = d3.select(this);
+      g.select("ellipse").attr("cx", x).attr("cy", y+1).attr("rx", z*.4).attr("ry", z*.14);
+      g.select("use").attr("href", "#ic" + CATS.indexOf(d.c)).attr("x", Math.round(x - z/2)).attr("y", Math.round(y - z)).attr("width", z).attr("height", z); })
+    .on("pointermove", (e, d) => tip(e, d.n)).on("pointerleave", hideTip)
+    .on("click", (e, d) => { if (measuring) return; e.stopPropagation(); selPoi(d, false); });
+  const hc = pt(homeF.p.lp);
+  if (fit(hc[0]-60, hc[1]-28, 120, 40)) labs.push({c:"lh", x:hc[0], y:hc[1]+10, t:HOME});
+  if (vis.lab) feats.filter(f => f !== homeF).forEach(f => { const c = pt(f.p.lab), w = tw(f.p.n); if (fit(c[0]-w/2, c[1]-12, w, 22)) labs.push({c:"lv", x:c[0], y:c[1]+6, t:f.p.n}); });
+  if (vis.poi) [...shown].sort((a, b) => big(b) - big(a)).forEach(p => { if (!(rel > 1.6 || big(p))) return; const c = pt([p.x, p.y]), w = tw(p.n); if (fit(c[0]+12, c[1]-20, w, 22)) labs.push({c:"ll", x:c[0]+13, y:c[1]-3, t:p.n}); });
+  if (vis.lab && rel > .7) O.place.forEach(p => { const c = pt([p.x, p.y]), w = tw(p.n); if (fit(c[0]-w/2, c[1]-12, w, 22)) labs.push({c:"lp", x:c[0], y:c[1]+6, t:p.n}); });
+  if (vis.lab && vis.road && rel > 1.1) O.rname.forEach(r => { const a = pt(r.a), b = pt(r.b), len = Math.hypot(b[0]-a[0], b[1]-a[1]), w = tw(r.n);
+    if (len < w*1.2) return; const mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2; let ang = Math.atan2(b[1]-a[1], b[0]-a[0])*180/Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    if (fit(mx - w/2, my - 10, w, 20)) labs.push({c:"lr", x:mx, y:my, t:r.n, r:ang}); });
+  d3.select("#lab").selectAll("text").data(labs).join("text").attr("class", d => d.c).attr("x", d => d.x).attr("y", d => d.y).attr("transform", d => d.r != null ? `rotate(${d.r.toFixed(1)} ${d.x} ${d.y})` : null).text(d => d.t);
+  const hp = pt(hero || staP), off = hero && sel.t === "p" ? -30 : -10;
+  d3.select("#heroG").html(`<g transform="translate(${Math.round(hp[0] + off)},${Math.round(hp[1] - 34)})"><ellipse class="sh" cx="10" cy="34" rx="9" ry="3"/><g class="hero"><use href="#hero" width="20" height="24" y="10"/></g></g>`);
+  const mg = d3.select("#meas"), xy = pts.map(pt), dd = xy.length > 1 ? "M" + xy.join("L") : "";
+  mg.selectAll("path").data(dd ? [0, 1] : []).join("path").attr("d", dd);
+  mg.selectAll("rect").data(xy).join("rect").attr("x", d => d[0]-5).attr("y", d => d[1]-5).attr("width", 10).attr("height", 10);
+  let acc = 0;
+  mg.selectAll("text").data(pts.slice(1).map((p, i) => (acc += hav(pts[i], p), [xy[i+1], acc]))).join("text").attr("x", d => d[0][0] + 10).attr("y", d => d[0][1] - 10).text(d => km(d[1]));
+  const cc = [W/2, H/2], a = proj.invert(T.invert(cc)), b = proj.invert(T.invert([cc[0]+100, cc[1]]));
+  const m100 = hav(a, b)*1000, nice = [10,20,50,100,200,250,500,1000,2000,5000,10000,20000].find(n => n/m100*100 >= 60) || 20000;
+  $("sbar").style.width = Math.round(nice/m100*100) + "px"; $("slab").textContent = nice >= 1000 ? nice/1000 + " 公里" : nice + " 公尺";
+}
+function mini() {
+  if (!D || !W) return;
+  const s = d3.select("#mini"), w = 112, h = 126, p = d3.geoMercator().fitExtent([[4,4],[w-4,h-4]], townF), g = d3.geoPath(p);
+  if (!s.attr("data-ok")) s.attr("viewBox", `0 0 ${w} ${h}`).attr("data-ok", 1).html(feats.map(f => `<path class="${f === homeF ? "h" : ""}" d="${g(f)}"/>`).join("") + `<rect id="vr"/>`);
+  const q0 = p(proj.invert(T.invert([0, 0]))), q1 = p(proj.invert(T.invert([W, H]))), x0 = Math.max(0, q0[0]), y0 = Math.max(0, q0[1]);
+  s.select("#vr").attr("x", x0).attr("y", y0).attr("width", Math.max(3, Math.min(w, q1[0]) - x0)).attr("height", Math.max(3, Math.min(h, q1[1]) - y0));
+}
+
+function nearRoad(e) {
+  if (!vis.road) return null;
+  const [mx, my] = T.invert(d3.pointer(e, box)), tol = 7/T.k; let best = null, bd = tol;
+  for (const r of O.road) { const b = r.A.b, a = r.A; if (mx < b[0]-tol || mx > b[2]+tol || my < b[1]-tol || my > b[3]+tol) continue;
+    for (let i = 2; i < a.length; i += 2) { const x1 = a[i-2], y1 = a[i-1], dx = a[i]-x1, dy = a[i+1]-y1, L = dx*dx + dy*dy;
+      const t = L ? Math.max(0, Math.min(1, ((mx-x1)*dx + (my-y1)*dy)/L)) : 0, d = Math.hypot(mx - x1 - t*dx, my - y1 - t*dy); if (d < bd) { bd = d; best = r; } } }
+  return best;
+}
+const villageAt = p => feats.find(f => d3.geoContains(f, p));
+const ll = e => proj.invert(T.invert(d3.pointer(e, box)));
+stage.on("pointermove.h", e => {
+  if (!D) return; const p = ll(e); $("coord").textContent = p[1].toFixed(5) + "°N " + p[0].toFixed(5) + "°E";
+  if (e.buttons || e.target.closest(".mk")) return;
+  const r = nearRoad(e); if (r !== hoverRoad) { hoverRoad = r; schedule(); }
+  if (r) tip(e, (r.n || RCLS[r.k]) + (r.r ? "（" + r.r + "）" : "")); else { const v = villageAt(p); v ? tip(e, v.p.n) : hideTip(); }
+}).on("pointerleave.h", () => { hideTip(); if (hoverRoad) { hoverRoad = null; schedule(); } });
+stage.on("click.m", e => {
+  if (!D) return; const p = ll(e); last = p;
+  if (measuring) { pts.push(p); mText(); return; }
+  const r = nearRoad(e); if (r) { sel = {t:"r", r}; hero = p; info(); return; }
+  const v = villageAt(p); if (v) { sel = {t:"v", n:v.p.n}; hero = p; info(); }
+});
+function tip(e, txt) { const r = box.getBoundingClientRect(), t = $("tip"); t.textContent = txt; t.style.display = "block"; t.style.left = (e.clientX - r.left) + "px"; t.style.top = (e.clientY - r.top) + "px"; }
+function hideTip() { $("tip").style.display = "none"; }
+
+const kv = rows => `<table class="kv"><tbody>${rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table>`;
+const gauge = (l, v, max, txt, col) => `<div class="gauge"><span>${esc(l)}</span><span class="bar"><i style="width:${Math.max(3, Math.min(100, v/max*100)).toFixed(1)}%;--c:${col}"></i></span><span>${esc(txt)}</span></div>`;
+const gmap = p => (p.d && !p.a) ? "https://www.google.com/maps/search/?api=1&query=" + p.y.toFixed(6) + "," + p.x.toFixed(6) : p.a ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.n + " " + p.a)
+  : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.n + " 花蓮縣壽豐鄉");
+function info() {
+  let h = "";
+  if (sel.t === "v") {
+    const f = feats.find(x => x.p.n === sel.n), p = f.p, mx = d3.max(feats, x => x.p.area), mp = d3.max(feats, x => x.p.per);
+    h = `<span class="tab">村莊情報</span><h3>${esc(p.n)}</h3><div class="en">${esc(p.e)}，代碼 ${esc(p.code)}</div>
+      ${gauge("面積", p.area, mx, fmt(p.area) + " km²", "#4cc38a")}${gauge("周長", p.per, mp, fmt(p.per, 1) + " km", "#4aa3e8")}${gauge("佔全鄉", p.area, D.townArea, fmt(p.area/D.townArea*100, 1) + "%", "#ff7aa2")}`;
+    const rows = [["中心點", p.lab[1].toFixed(4) + "°N " + p.lab[0].toFixed(4) + "°E"], ["東西寬", km(p.ew)], ["南北長", km(p.ns)]];
+    if (p.n === HOME) rows.push(["房屋", O.stat.bIn + " 棟"], ["道路", "約 " + fmt(O.stat.roadIn, 1) + " 公里"], ["地標", O.stat.poiIn + " 處"]);
+    else rows.push(["距壽豐村", km(hav(homeF.p.lab, p.lab))]);
+    h += kv(rows) + `<div style="margin-top:10px;color:var(--mut)">相鄰村里</div><div class="chips">${p.nb.map(x => feats.some(f => f.p.n === x) ? `<button class="chip" type="button" data-v="${esc(x)}">${esc(x)}</button>` : `<span class="chip o" title="鄰鄉">${esc(x)}</span>`).join("")}</div>`;
+  } else if (sel.t === "r") {
+    const r = sel.r, st = O.roads.find(x => x.n === r.n);
+    const rows = [["類別", RCLS[r.k]], ["編號", r.r ? (/^\d/.test(r.r) ? "台" + r.r + "線" : r.r) : "無"], ["此路段", km(r.len)]];
+    if (st) rows.push(["村內總長", km(st.len)], ["走完全程", walk(st.len)]);
+    if (r.b) rows.push(["結構", "橋梁"]);
+    h = `<span class="tab b">道路情報</span><h3>${esc(r.n || "無名" + RCLS[r.k])}</h3>${kv(rows)}`;
+  } else {
+    const p = sel.p, d = hav(staP, [p.x, p.y]);
+    const ex = p.s ? [["opening_hours", p.s.hours], ["phone", p.s.phone]].filter(x => x[1]) : (p.d ? "" : (p.t || "")).split(";").filter(Boolean).map(s => s.split("=")).filter(x => ["opening_hours","phone"].includes(x[0])), lab = {opening_hours:"營業時間", phone:"電話"};
+    const rows = [["類別", p.c], ["位置", p.in ? "壽豐村內" : "壽豐村外"], ["座標", p.y.toFixed(5) + "°N " + p.x.toFixed(5) + "°E"]];
+    if (p.n !== "壽豐車站") rows.push(["離車站", km(d) + "（直線）"], ["步行", walk(d)]);
+    ex.forEach(x => rows.push([lab[x[0]], x.slice(1).join("=")]));
+    const dd = p.d, ph0 = dd && [].concat(dd.photo || [])[0]; if (dd) { if (dd.addr) rows.push(["地址", dd.addr]); if (dd.how) rows.push(["怎麼去", dd.how]); if (dd.phone) rows.push(["電話", dd.phone]); if (dd.hours) rows.push(["時間", dd.hours]); }
+    h = `<span class="tab m">地標情報</span><h3 style="display:flex;gap:10px;align-items:center"><span style="width:32px;height:32px;flex:none">${icon(p.c)}</span>${esc(p.n)}</h3>${dd && dd.full ? `<div class="sub">${esc(dd.full)}</div>` : ""}${kv(rows)}${dd ? `${ph0 ? `<button class="pthumb" type="button" data-more aria-label="看照片與完整介紹"><img src="${esc(IMG(ph0.src))}" alt="${esc(ph0.alt)}" loading="lazy"${ph0.pos ? ` style="object-position:${esc(ph0.pos)}"` : ""}></button>` : ""}<button class="btn morebtn" type="button" data-more>查看完整介紹 ▶</button>` : ""}${(p.d && !p.a) ? "" : `<a class="ext" href="${gmap(p)}" target="_blank" rel="noopener">▶ 在 Google 地圖搜尋「${esc(p.n)}」</a><br>`}<a class="ext" style="margin-top:4px" href="https://www.google.com/maps/search/?api=1&query=${p.y.toFixed(6)},${p.x.toFixed(6)}" target="_blank" rel="noopener">▶ 用座標開啟（精確位置）</a>`;
+  }
+  $("info").innerHTML = h; schedule();
+}
+function selPoi(p, fly) { sel = {t:"p", p}; hero = [p.x, p.y]; last = hero; info(); if (fly) { view = {c:hero}; goView(); } }
+const findPoi = n => O.poi.find(p => p.n === n);
+function goPoi(n) { const p = findPoi(n); if (!p) return; sel = {t:"p", p}; hero = [p.x, p.y]; last = hero; view = {c:hero}; info(); if (cur === "map") goView(); else location.hash = "map"; }
+$("info").addEventListener("click", e => { if (e.target.closest("[data-more]") && sel.t === "p") placeOpen(sel.p); });
+function placeOpen(p) {
+  const body = v => Array.isArray(v) ? `<ul class="tags">${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+    : v && v.dl ? `<dl class="sv">${v.dl.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`
+    : v && v.tl ? v.tl.map(([h, items]) => `<div class="tlh">${esc(h)}</div><ol class="tl">${items.map(([y, t]) => `<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join("")}</ol>`).join("")
+    : String(v).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("");
+  const d = p.d, sec = (d.sec || []).map(([t, v]) => `<h4>${esc(t)}</h4>${body(v)}`).join("");
+  const rows = [["類別", p.c]]; if (d.addr) rows.push(["地址", d.addr]); if (d.how) rows.push(["怎麼去", d.how]); if (d.phone) rows.push(["電話", d.phone]); if (d.hours) rows.push(["時間", d.hours]);
+  $("pdBody").innerHTML = `<span class="tab m">地標介紹</span><button class="btn c x" type="button" data-close aria-label="關閉">✕</button>
+    <h3 id="pdT">${esc(p.n)}</h3>${d.full ? `<div class="sub">${esc(d.full)}</div>` : `<div class="sub"></div>`}
+    ${[].concat(d.photo || []).map(f => `<figure><img src="${esc(IMG(f.src))}" alt="${esc(f.alt)}" loading="lazy">${f.credit ? `<figcaption>${esc(f.credit)}</figcaption>` : ""}</figure>`).join("")}
+    ${kv(rows)}${sec}${d.note ? `<div class="note"><b style="font-weight:400;color:var(--pink2)">備註</b>　${esc(d.note)}</div>` : ""}
+    <div class="acts"><button class="btn" type="button" data-close>關閉</button><a class="btn c" href="${gmap(p)}" target="_blank" rel="noopener">在 Google 地圖開啟</a></div>`;
+  const dlg = $("pd"); if (!dlg.open) dlg.showModal(); $("pdBody").scrollTop = 0; dlg.querySelector(".x").focus();
+}
+$("pd").addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === $("pd")) $("pd").close(); });
+$("info").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; sel = {t:"v", n:b.dataset.v}; const f = feats.find(x => x.p.n === b.dataset.v); view = f; hero = f.p.lab; info(); goView(); };
+
+function list() {
+  const q = $("q").value.trim(), only = $("only").checked;
+  const items = O.poi.filter(p => (!only || p.in) && (!catOn || p.c === catOn) && (!q || p.n.includes(q) || p.c.includes(q))).sort((a, b) => CATS.indexOf(a.c) - CATS.indexOf(b.c) || a.n.localeCompare(b.n, "zh-Hant"));
+  $("list").innerHTML = items.length ? items.map(p => `<li><button type="button" data-i="${O.poi.indexOf(p)}">${icon(p.c)}${esc(p.n)}<small>${esc(p.c)}</small></button></li>`).join("") : `<li class="empty">找不到符合的地標。試試取消「只列壽豐村內」。</li>`;
+  const base = O.poi.filter(p => !only || p.in);
+  $("cats").innerHTML = `<button class="chip" type="button" data-c="" aria-pressed="${!catOn}">全部 ${base.length}</button>` + CATS.map(c => [c, base.filter(p => p.c === c).length]).filter(x => x[1]).map(([c, n]) => `<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${catOn === c}">${icon(c)}${esc(c)} ${n}</button>`).join("");
+}
+$("q").oninput = list; $("only").onchange = list;
+$("cats").onclick = e => { const b = e.target.closest("button"); if (!b) return; catOn = b.dataset.c || null; list(); schedule(); };
+$("list").onclick = e => { const b = e.target.closest("button"); if (b) selPoi(O.poi[+b.dataset.i], true); };
+
+function setMeasure(on) { measuring = on; $("mBtn").setAttribute("aria-pressed", on); box.classList.toggle("measuring", on); $("mBadge").hidden = !on && pts.length < 2; mText(); }
+function mText() { let t = 0; for (let i = 1; i < pts.length; i++) t += hav(pts[i-1], pts[i]); $("mTot").textContent = pts.length < 2 ? (pts.length ? "點選下一點" : "點選起點") : km(t) + "，" + walk(t); schedule(); }
+$("zin").onclick = () => stage.transition().duration(250).call(zoom.scaleBy, 1.6);
+$("zout").onclick = () => stage.transition().duration(250).call(zoom.scaleBy, 1/1.6);
+$("vHome").onclick = () => { view = "home"; sel = {t:"v", n:HOME}; hero = null; info(); goView(); };
+$("vSta").onclick = () => { view = "sta"; goView(); };
+$("vTown").onclick = () => { view = "town"; goView(); };
+$("mBtn").onclick = () => setMeasure(!measuring);
+$("mUndo").onclick = e => { e.stopPropagation(); pts.pop(); mText(); };
+$("mClr").onclick = e => { e.stopPropagation(); pts = []; mText(); if (!measuring) $("mBadge").hidden = true; };
+$("cpy").onclick = async () => { const p = last || homeF.p.lab, s = p[1].toFixed(6) + ", " + p[0].toFixed(6); try { await navigator.clipboard.writeText(s); $("cpy").textContent = "已複製"; } catch { $("cpy").textContent = s; } setTimeout(() => $("cpy").textContent = "複製座標", 2500); };
+addEventListener("keydown", e => {
+  if ($("pd").open) return;
+  if (cur === "quiz" && quizKey(e)) return;
+  if (cur === "start") {
+    const items = [...document.querySelectorAll("#menu a")], i = items.findIndex(a => a.classList.contains("cur"));
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const j = (i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; menuCur(items[j]); items[j].focus({preventScroll:true}); }
+    else if ((e.key === "Enter" || e.key === " ") && !e.target.closest("#menu")) { e.preventDefault(); items[Math.max(0, i)].click(); }
+    return;
+  }
+  if (e.key !== "Escape") return;
+  if (measuring) setMeasure(false); else if (!$("layWin").hidden) $("lBtn").click(); else if (!e.target.closest("input")) location.hash = "start";
+});
+$("lay").innerHTML = LAYERS.map(([k, n]) => `<label><input type="checkbox" id="ly-${k}" data-k="${k}" checked>${n}</label>`).join("");
+$("lBtn").onclick = () => { const w = $("layWin"), o = w.hidden; w.hidden = !o; $("lBtn").setAttribute("aria-expanded", o); };
+$("layWin").addEventListener("pointerdown", e => e.stopPropagation());
+$("lay").onchange = e => { vis[e.target.dataset.k] = e.target.checked; schedule(); };
+if ($("rank")) $("rank").onclick = e => { const b = e.target.closest("button"); if (!b) return; sel = {t:"v", n:b.dataset.v}; const f = feats.find(x => x.p.n === b.dataset.v); view = f === homeF ? "home" : f; hero = f.p.lab; info(); location.hash = "map"; };
+if ($("roads")) $("roads").onclick = e => { const tr = e.target.closest("tr"); if (!tr) return; const segs = O.road.filter(r => r.n === tr.dataset.n); if (!segs.length) return;
+  sel = {t:"r", r:segs.reduce((a, b) => b.len > a.len ? b : a)}; hero = null; info();
+  view = {rs:segs}; location.hash = "map"; };
+
+// ---------- shared spreadsheet (Google Sheets) ----------
+// Put the spreadsheet's share link here (sharing: anyone with the link can view). Empty = built-in data files only.
+// If the sheet cannot be read, or a tab is broken, the built-in data files are used instead.
+const SHEET = "https://docs.google.com/spreadsheets/d/1Zyrz590Ft7ICdcMuNXAa2dNW-GNKpYbhZ963tL8vvSs/edit";
+const IMG = s => (window.__IMG && window.__IMG[s]) || s;
+const sheetId = ((SHEET.match(/\/d\/([\w-]{20,})/) || [])[1]) || (/^[\w-]{20,}$/.test(SHEET) ? SHEET : "");
+const csv = t => { const R = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i+1] === "\n") i++; row.push(f); R.push(row); row = []; f = ""; }
+    else f += c; }
+  if (f || row.length) { row.push(f); R.push(row); } return R; };
+const sheetTab = (name, need) => new Promise((ok, no) => { const tm = setTimeout(() => no(new Error("timeout")), 7000);
+  fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`, {cache:"no-store"})
+    .then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(t => { clearTimeout(tm); const [h = [], ...rs] = csv(t), H = h.map(x => x.trim());
+      if (!need.every(k => H.includes(k))) throw new Error("columns"); ok(rs.map(r => Object.fromEntries(H.map((k, i) => [k, (r[i] || "").replace(/\r/g, "").trim()])))); })
+    .catch(e => { clearTimeout(tm); no(e); }); });
+const shown = v => !/^(否|隱藏|no|n|false|0)$/i.test(v);
+const lines = v => (v || "").split("\n").map(x => x.trim());
+function parseIntro(txt) {
+  const secs = []; let cur = null;
+  for (const l of lines(txt)) { if (!l) continue; const m = l.match(/^【(.+)】$/);
+    if (m) { cur = [m[1], []]; secs.push(cur); continue; } if (!cur) { cur = ["介紹", []]; secs.push(cur); } cur[1].push(l); }
+  const pair = l => { const i = l.indexOf("："); return i < 0 ? [l.slice(1).trim(), ""] : [l.slice(1, i).trim(), l.slice(i + 1).trim()]; };
+  return secs.map(([t, ls]) => {
+    if (ls.some(l => l[0] === "■")) { const tl = []; ls.forEach(l => { if (l[0] === "■") tl.push([l.slice(1).trim(), []]); else if (l[0] === "・" && tl.length) tl[tl.length - 1][1].push(pair(l)); }); return [t, {tl}]; }
+    if (ls.length && ls.every(l => l[0] === "・")) return ls.every(l => l.includes("：")) ? [t, {dl:ls.map(pair)}] : [t, ls.map(l => l.slice(1).trim())];
+    return [t, ls.join("\n")]; });
+}
+function sheetPoi(rows) {
+  const seen = new Set(), out = [];
+  for (const r of rows) {
+    const n = r["名稱"], c = r["類別"], y = parseFloat(r["緯度"]), x = parseFloat(r["經度"]);
+    if (!shown(r["顯示"]) || !n || seen.has(n) || !CATS.includes(c) || !(y > 23 && y < 25 && x > 120.5 && x < 122.5)) continue;
+    seen.add(n); const p = {n, c, x, y}; if (r["Google 地圖搜尋用地址"]) p.a = r["Google 地圖搜尋用地址"];
+    if (/openstreetmap/i.test(r["來源"])) p.s = {hours:r["時間"], phone:r["電話"]};
+    else { const d = p.d = {}; [["full","副標題"],["addr","地址"],["how","怎麼去"],["phone","電話"],["hours","時間"],["note","備註"]].forEach(([k, col]) => { if (r[col]) d[k] = r[col]; });
+      const fn = lines(r["照片檔名"]), al = lines(r["照片說明"]), cr = lines(r["照片來源"]), po = lines(r["縮圖位置"]);
+      const ph = fn.map((f, i) => { if (!f) return null; const o = {src:/^https:\/\//.test(f) ? f : "img/" + f.replace(/^\/?img\//, ""), alt:al[i] || "", credit:(cr.length === 1 ? cr[0] : cr[i]) || ""};
+        if (/^[\w.% -]+$/.test(po[i] || "")) o.pos = po[i]; return o; }).filter(Boolean);
+      if (ph.length) d.photo = ph.length === 1 ? ph[0] : ph;
+      if (r["介紹"]) d.sec = parseIntro(r["介紹"]); }
+    out.push(p); }
+  return out.length ? out : null;
+}
+function sheetQuests(rows) {
+  const seen = new Set(), out = [];
+  for (const r of rows) { const no = parseInt(r["編號"], 10);
+    if (!shown(r["顯示"]) || !(no > 0) || seen.has(no) || !r["任務名稱"]) continue; seen.add(no);
+    out.push({id:"q" + no, t:r["任務名稱"], d:r["任務說明"], s:(r["路線"] || "").split(/\s*(?:→|->|＞)\s*|\n/).map(x => x.trim()).filter(Boolean)}); }
+  return out.length ? out.sort((a, b) => a.id.slice(1) - b.id.slice(1)) : null;
+}
+function sheetQuiz(tf, mc) {
+  const T = tf.filter(r => shown(r["顯示"]) && r["題目"] && /^(是|非)$/.test(r["答案"])).map(r => ({q:r["題目"], a:r["答案"] === "是"}));
+  const M = mc.filter(r => shown(r["顯示"]) && r["題目"] && /^[ABCD]$/i.test(r["答案"]) && [..."ABCD"].every(k => r["選項" + k]))
+    .map(r => ({q:r["題目"], o:[..."ABCD"].map(k => r["選項" + k]), a:"ABCD".indexOf(r["答案"].toUpperCase())}));
+  return T.length >= PER_T && M.length >= PER_M ? {tf:T, mc:M} : null;
+}
+const SHEETP = !sheetId ? Promise.resolve(null) : Promise.allSettled([sheetTab("地標", ["名稱","類別","緯度","經度"]), sheetTab("任務", ["編號","任務名稱"]), sheetTab("是非題", ["題目","答案"]), sheetTab("選擇題", ["題目","選項A","選項D","答案"])])
+  .then(([p, q, t, m]) => { const v = x => x.status === "fulfilled" ? x.value : null, sh = {};
+    try { sh.poi = v(p) && sheetPoi(v(p)); } catch (e) {} try { sh.quests = v(q) && sheetQuests(v(q)); } catch (e) {} try { sh.quiz = v(t) && v(m) && sheetQuiz(v(t), v(m)); } catch (e) {}
+    return sh; });
+
+// ---------- quests & guide ----------
+let done = store.get("sf-quests2", {});
+const AUTO = "q40", AUTO_NEED = 20;
+const doneN = () => QUESTS.filter(q => q.id !== AUTO && done[q.id]).length;
+function quests() {
+  done[AUTO] = doneN() >= AUTO_NEED;
+  const html = QUESTS.map((q, k) => {
+    const ps = q.s.map(findPoi).filter(Boolean); let dist = 0; for (let i = 1; i < ps.length; i++) dist += hav([ps[i-1].x, ps[i-1].y], [ps[i].x, ps[i].y]);
+    const auto = q.id === AUTO, act = !ps.length;
+    const xp = auto ? 100 : act ? 30 : Math.max(10, Math.round(steps(dist)/10));
+    const stops = ps.map((p, i) => `<li class="qstop">${icon(p.c)}<button type="button" data-p="${esc(p.n)}">${esc(p.n)}</button>${i ? "" : "<small>起點</small>"}</li>`).join("");
+    const meta = auto ? `<span>進度 ${Math.min(doneN(), AUTO_NEED)} / ${AUTO_NEED}</span>` : act ? `<span>體驗任務</span>` : `<span>地點任務</span>`;
+    return `<article class="win quest${done[q.id] ? " done" : ""}"><span class="tab ${["","m","s","b"][k % 4]}">任務 ${esc(q.id.slice(1))}</span><h3>${esc(q.t)}</h3><p>${esc(q.d)}</p>${stops ? `<ol class="route">${stops}</ol>` : ""}
+      <div class="qmeta">${meta}<span>經驗值 +${xp}</span></div>
+      ${auto ? `<p class="qauto">${done[q.id] ? "已自動完成！" : "完成 20 項任務後會自動打勾"}</p>` : `<label class="qdone"><input type="checkbox" data-q="${q.id}" ${done[q.id] ? "checked" : ""}>我完成了</label>`}</article>`;
+  }).join("");
+  $("qList").innerHTML = html;
+  const n = QUESTS.filter(q => done[q.id]).length; $("xpBar").style.width = (n/QUESTS.length*100) + "%"; $("xpTxt").textContent = `${n} / ${QUESTS.length}`;
+  const total = QUESTS.filter(q => done[q.id]).length;
+  $("badges").innerHTML = BADGES.map(b => { const c = b.any || b.all ? (b.all ? total : doneN()) : b.q.filter(i => done["q" + i]).length, need = b.all ? QUESTS.length : b.need, ok = c >= need;
+    return `<li class="badge${ok ? " ok" : ""}"><span class="bstar" aria-hidden="true">${ok ? "★" : "☆"}</span><span class="bt"><b>${esc(b.n)}</b><small>${esc(b.all ? `完成全部 ${QUESTS.length} 個任務` : b.d)}</small></span><span class="bc">${ok ? "已獲得" : `${Math.min(c, need)} / ${need}`}</span></li>`; }).join("");
+  $("badgeN").textContent = `${BADGES.filter(b => b.all ? total >= QUESTS.length : (b.any ? doneN() : b.q.filter(i => done["q" + i]).length) >= b.need).length} / ${BADGES.length}`;
+}
+$("qList").onclick = e => { const b = e.target.closest("button[data-p]"); if (b) goPoi(b.dataset.p); };
+$("qList").onchange = e => { const c = e.target.closest("input[data-q]"); if (!c) return; done[c.dataset.q] = c.checked; store.set("sf-quests2", done); quests(); };
+$("qReset").onclick = () => { done = {}; store.set("sf-quests2", done); quests(); };
+function guide() {
+  const inV = O.poi.filter(p => p.in);
+  $("guideLead").textContent = `壽豐村內收錄 ${inV.length} 處地標，分成 ${new Set(inV.map(p => p.c)).size} 類。點任一個名字，就會在冒險地圖上找到它。`;
+  $("dex").innerHTML = CATS.map(c => [c, inV.filter(p => p.c === c).sort((a, b) => a.n.localeCompare(b.n, "zh-Hant"))]).filter(x => x[1].length)
+    .map(([c, ps], i) => `<div class="win"><span class="tab ${["","m","s","b"][i % 4]}">No.${String(i + 1).padStart(2, "0")}</span><h3>${icon(c)}${esc(c)}<small>${ps.length} 處</small></h3><ul>${ps.map(p => `<li><button type="button" data-p="${esc(p.n)}"${p.d ? ' class="has" title="有完整介紹"' : ""}>${esc(p.n)}</button></li>`).join("")}</ul></div>`).join("");
+}
+$("dex").onclick = e => { const b = e.target.closest("button[data-p]"); if (b) goPoi(b.dataset.p); };
+
+// ---------- quiz: 5 stages x 20 questions (10 true/false + 10 multiple choice, shuffled), 3 hearts per stage ----------
+const HEART = [".kk...kk.","krrk.krrk","krwkrrrrk","krrrrrrRk",".krrrrRk.","..krrRk..","...kRk...","....k...."];
+$("sym").insertAdjacentHTML("beforeend", `<symbol id="hFull" viewBox="0 0 9 8" shape-rendering="crispEdges">${sprite(HEART)}</symbol><symbol id="hEmpty" viewBox="0 0 9 8" shape-rendering="crispEdges">${sprite(HEART.map(r => r.replace(/[rRw]/g, "s")))}</symbol>`);
+const RANKS = [[90, "壽豐村文化達人！"], [80, "壽豐村小博士！"], [60, "壽豐村探索家！"], [0, "繼續探索壽豐村吧！"]];
+const rankOf = n => RANKS.find(r => n >= r[0])[1];
+let STAGES = 5; const PER_T = 10, PER_M = 10, LIVES = 3, CN = "一二三四五六七八九十";
+let QZ = null, qz = {st:"intro"};
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hearts = w => { const left = Math.max(0, LIVES - w); return `<span class="hearts" id="hearts" role="img" aria-label="愛心剩下 ${left} 顆">${Array.from({length:LIVES}, (_, i) =>
+  `<span class="hrt" aria-hidden="true"><svg viewBox="0 0 9 8"><use href="#${i < left ? "hFull" : "hEmpty"}"/></svg></span>`).join("")}</span>`; };
+const qTotal = () => STAGES * (PER_T + PER_M);
+function quizOpen() {
+  if (QZ) return quizDraw();
+  $("qz").innerHTML = `<div class="win">讀取題目中…</div>`;
+  SHEETP.then(sh => sh && sh.quiz ? sh.quiz : fetch("quiz.json").then(r => r.json())).then(d => { setQZ(d); quizDraw(); }).catch(() => $("qz").innerHTML = `<div class="win">題目讀取失敗，請重新整理。</div>`);
+}
+function setQZ(d) { QZ = d; STAGES = Math.max(1, Math.min(5, Math.floor(d.tf.length / PER_T), Math.floor(d.mc.length / PER_M))); }
+function quizStart() {
+  const tf = shuffle(QZ.tf).map(q => ({...q, t:"tf"})), mc = shuffle(QZ.mc).map(q => ({...q, t:"mc"}));
+  const groups = Array.from({length:STAGES}, (_, k) => shuffle([...tf.slice(k*PER_T, (k+1)*PER_T), ...mc.slice(k*PER_M, (k+1)*PER_M)]));
+  qz = {st:"stage", groups, stage:0, i:0, score:0, base:0, wrong:0, pick:null};
+  quizDraw(true);
+}
+function stageRetry() { qz.groups[qz.stage] = shuffle(qz.groups[qz.stage]); qz.score = qz.base; qz.i = 0; qz.wrong = 0; qz.pick = null; qz.st = "stage"; quizDraw(true); }
+function saveBest() { const best = store.get("sf-quiz-best", null), nb = !best || qz.score > best.s; if (nb) store.set("sf-quiz-best", {s:qz.score}); return {best, nb}; }
+function quizDraw(focus) {
+  const box = $("qz"), best = store.get("sf-quiz-best", null), total = qTotal(), per = PER_T + PER_M;
+  if (qz.st === "intro") {
+    box.innerHTML = `<div class="qzintro"><div class="win"><span class="tab">遊戲規則</span><ul style="margin-top:8px">
+      <li>共 ${STAGES} 個階段，每階段 ${per} 題：是非題 ${PER_T} 題＋選擇題 ${PER_M} 題，順序隨機。</li>
+      <li>每次挑戰都會重新抽題，${total} 題分到 ${STAGES} 個階段，題目不會重複。</li>
+      <li>答對一題得 1 分，滿分 ${total} 分。</li>
+      <li>每階段有 ${LIVES} 顆愛心 ${hearts(0)}，答錯一題少一顆，錯 ${LIVES} 題就 GAME OVER。進入下一階段時愛心會回滿。</li>
+      <li>GAME OVER 或全部過關時結算分數，依總分得到成績稱號。</li>
+      <li class="keys">鍵盤：是非題按 O／X，選擇題按 A～D，Enter 下一題。</li></ul>
+      <p style="margin:14px 0 0">${best ? `你的最高紀錄：<b style="font-weight:400;color:var(--pink2)">${best.s} 分・${esc(rankOf(best.s))}</b>` : "還沒有挑戰紀錄，來試試看吧！"}</p>
+      <div style="margin-top:16px"><button class="btn" id="qzGo" type="button">開始挑戰 ▶</button></div></div>
+      <div class="win"><span class="tab s">成績稱號</span><table class="ranks" style="margin-top:6px"><tbody>${RANKS.map((r, i) => `<tr><td>${r[0]}～${i ? RANKS[i-1][0] - 1 : total} 分</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div></div>`;
+    if (focus) $("qzGo").focus(); return;
+  }
+  if (qz.st === "stage") {
+    const k = qz.stage;
+    box.innerHTML = `<div class="win stage"><span class="tab m">${k ? "過關！" : "準備開始"}</span><p style="margin:0;color:var(--mut)">${k ? `第${CN[k-1]}階段過關！目前總分 ${qz.score} 分` : `共 ${STAGES} 個階段，每階段 ${per} 題`}</p><h3>第${CN[k]}階段</h3>
+      <p style="margin:0 0 10px;color:var(--mut)">是非題 ${PER_T} 題＋選擇題 ${PER_M} 題${k ? "・愛心回滿了！" : ""}</p>${hearts(0)}<div style="margin-top:20px"><button class="btn" id="qzNext" type="button">開始第${CN[k]}階段 ▶</button></div></div>`;
+    $("qzNext").focus(); return;
+  }
+  if (qz.st === "end") {
+    const over = qz.wrong >= LIVES, n = qz.score, {best:b0, nb} = saveBest();
+    box.innerHTML = `<div class="win result"><span class="tab ${over ? "" : "m"}">${over ? "GAME OVER" : "全部過關！"}</span>
+      <p class="why">${over ? `第${CN[qz.stage]}階段的愛心用完了！` : `${STAGES} 個階段全部完成！`}</p>
+      <div class="big">${n}<small> / ${total} 分</small></div>
+      <h3>${esc(rankOf(n))}</h3>
+      <p style="margin:0;color:var(--mut)">${over ? `停在第${CN[qz.stage]}階段第 ${qz.i} 題` : `${total} 題全部答完`}，共答對 ${n} 題${nb ? "・新紀錄！" : `・最高紀錄 ${b0.s} 分`}</p>
+      <div class="acts">${over ? `<button class="btn" id="qzRetry" type="button">重新挑戰第${CN[qz.stage]}階段</button>` : ""}<button class="btn${over ? " c" : ""}" id="qzGo" type="button">從第一階段重新開始</button><a class="btn c" href="#start">回到標題</a></div></div>`;
+    (over ? $("qzRetry") : $("qzGo")).focus(); return;
+  }
+  const list = qz.groups[qz.stage], q = list[qz.i], tf = q.t === "tf", done = qz.pick !== null, right = done && qz.pick === q.a;
+  const opts = tf ? [[true, "○ 是"], [false, "✕ 非"]] : q.o.map((o, k) => [k, o]);
+  const cls = v => !done ? "" : v === q.a ? " ok" : v === qz.pick ? " bad" : " dim";
+  const last = qz.i + 1 >= list.length;
+  box.innerHTML = `<div class="win qzbar">${hearts(qz.wrong)}<span class="num">第${CN[qz.stage]}階段・第 ${qz.i + 1} / ${list.length} 題</span><span class="pts">總分 ${qz.score}</span></div>
+    <div class="win qcard"><span class="tab ${tf ? "" : "b"}">${tf ? "是非題" : "選擇題"}</span>
+    <p class="qtext">${esc(q.q)}</p>
+    <div class="opts ${tf ? "tf" : ""}">${opts.map(([v, t], k) => `<button class="opt${cls(v)}" type="button" data-v="${k}" ${done ? "disabled" : ""}>${tf ? "" : `<b>${"ABCD"[k]}</b>`}<span>${esc(t)}</span></button>`).join("")}</div>
+    <div class="fb" aria-live="assertive">${done ? `<p class="${right ? "y" : "n"}">${right ? "答對了！+1 分" : `${qz.wrong >= LIVES ? "愛心用完了！" : "答錯了！"}正確答案是「${tf ? (q.a ? "是" : "非") : "ABCD"[q.a] + ". " + esc(q.o[q.a])}」`}</p><button class="btn" id="qzNext" type="button">${qz.wrong >= LIVES || (last && qz.stage + 1 >= STAGES) ? "看結算 ▶" : last ? "過關！下一階段 ▶" : "下一題 ▶"}</button>` : ""}</div></div>`;
+  if (done) { $("qzNext").focus({preventScroll:true}); if (!right) $("hearts").classList.add("hit"); }
+  else if (focus) box.querySelector(".opt").focus({preventScroll:true});
+}
+function quizAnswer(k) {
+  if (qz.st !== "play" || qz.pick !== null) return; const q = qz.groups[qz.stage][qz.i];
+  qz.pick = q.t === "tf" ? k === 0 : k;
+  if (qz.pick === q.a) qz.score++; else qz.wrong++;
+  quizDraw();
+}
+function quizNext() {
+  if (qz.st === "stage") { qz.st = "play"; return quizDraw(true); }
+  if (qz.st !== "play" || qz.pick === null) return;
+  qz.i++; qz.pick = null;
+  if (qz.wrong >= LIVES) qz.st = "end";
+  else if (qz.i >= qz.groups[qz.stage].length) {
+    if (qz.stage + 1 >= STAGES) qz.st = "end";
+    else { qz.stage++; qz.i = 0; qz.wrong = 0; qz.base = qz.score; qz.st = "stage"; }
+  }
+  quizDraw(true);
+}
+$("qz").onclick = e => { const o = e.target.closest(".opt"); if (o) return quizAnswer(+o.dataset.v);
+  const b = e.target.closest("button"); if (!b) return; if (b.id === "qzGo") quizStart(); else if (b.id === "qzRetry") stageRetry(); else if (b.id === "qzNext") quizNext(); };
+function quizKey(e) {
+  if (!QZ || qz.st !== "play" || qz.pick !== null || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const tf = qz.groups[qz.stage][qz.i].t === "tf", k = e.key.toUpperCase();
+  const m = tf ? {O:0, X:1, "1":0, "2":1} : {A:0, B:1, C:2, D:3, "1":0, "2":1, "3":2, "4":3};
+  if (!(k in m)) return false;
+  e.preventDefault(); quizAnswer(m[k]); return true;
+}
+
+// ---------- screens ----------
+document.querySelector(".toc").onclick = e => { const b = e.target.closest("button"); if (!b) return; const d = $(b.dataset.iv); d.open = true; const hd = $("nav").closest("header") || $("nav").parentElement; scrollTo({top: d.getBoundingClientRect().top + scrollY - hd.getBoundingClientRect().height - 16, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); d.querySelector("summary").focus({preventScroll: true}); };
+const SCREENS = ["start","map","quests","quiz","guide","village","about"];
+let cur = null;
+function menuCur(a) { document.querySelectorAll("#menu a").forEach(x => x.classList.toggle("cur", x === a)); }
+$("menu").addEventListener("pointerover", e => { const a = e.target.closest("a"); if (a) menuCur(a); });
+$("menu").addEventListener("focusin", e => { const a = e.target.closest("a"); if (a) menuCur(a); });
+function show() {
+  const v = SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "start";
+  if (v === cur) return;
+  cur = v; document.body.dataset.v = v;
+  SCREENS.forEach(id => $(id).classList.toggle("on", id === v));
+  document.querySelectorAll("#nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  window.scrollTo(0, 0);
+  if (v === "start") { const a = document.querySelector("#menu a.cur") || document.querySelector("#menu a"); a.focus({preventScroll:true}); }
+  else { const h = document.querySelector("#" + v + " h2"); if (h) { h.tabIndex = -1; h.focus({preventScroll:true}); } }
+  if (v === "quiz") quizOpen();
+  if (v === "map" && D) requestAnimationFrame(() => { if (box.clientWidth !== W || box.clientHeight !== H) layout(); else goView(); });
+}
+addEventListener("hashchange", show);
+show();
+
+// ---------- load ----------
+let got = 0;
+const load = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); const rd = r.body.getReader(), ch = [];
+  const pump = () => rd.read().then(({done, value}) => { if (done) return new Blob(ch).text().then(JSON.parse); ch.push(value); got += value.length; $("status").textContent = `讀取地圖中… ${Math.round(got/1024)} KB`; return pump(); }); return pump(); });
+Promise.all([load("data.json"), load("osm.json"), fetch("places.json").then(r => r.ok ? r.json() : {poi:[]}).catch(() => ({poi:[]})), SHEETP]).then(([d, o, pl, sh]) => {
+  D = d; O = o;
+  feats = d.vill.map(v => { const f = {type:"Feature", geometry:{type:v.t, coordinates:v.c}}; const [[x0,y0],[x1,y1]] = d3.geoBounds(f);
+    f.p = {n:v.n, e:v.e.replace(/\s+/g, " "), code:v.code, nb:v.nb, area:d3.geoArea(f)*R*R, per:d3.geoLength(f)*R, lab:d3.geoCentroid(f), ew:hav([x0,(y0+y1)/2],[x1,(y0+y1)/2]), ns:hav([x0,y0],[x0,y1])}; return f; });
+  homeF = feats.find(f => f.p.n === HOME);
+  if (sh && sh.poi) { O.poi = sh.poi; O.poi.forEach(q => q.in = d3.geoContains(homeF, [q.x, q.y]) ? 1 : 0); }
+  else (pl.poi || []).forEach(q => { q.in = d3.geoContains(homeF, [q.x, q.y]) ? 1 : 0; const i = O.poi.findIndex(x => x.n === q.n); if (i >= 0) O.poi[i] = {...O.poi[i], ...q}; else O.poi.push(q); });
+  if (sh && sh.quests) QUESTS = sh.quests;
+  O.stat.poiIn = O.poi.filter(q => q.in).length;
+  townF = {type:"Feature", geometry:{type:"MultiPolygon", coordinates:d.town}};
+  D.townArea = d3.geoArea(townF)*R*R;
+  O.land.forEach(l => l.R = l.c.map(dec)); O.bldR = O.bld.map(dec); O.wl.forEach(w => w.R = dec(w.c)); O.rail.forEach(r => r.R = dec(r.c));
+  O.road.forEach(r => { r.R = dec(r.c); r.len = 0; for (let i = 1; i < r.R.length; i++) r.len += hav(r.R[i-1], r.R[i]); });
+  O.rname = [...d3.group(O.road.filter(r => r.n && !/橋$/.test(r.n)), r => r.n)].map(([n, rs]) => { let best = null; rs.forEach(r => { for (let i = 1; i < r.R.length; i++) { const l = hav(r.R[i-1], r.R[i]); if (!best || l > best.l) best = {l, a:r.R[i-1], b:r.R[i]}; } }); return {n, a:best.a, b:best.b}; });
+  { const ring = homeF.geometry.coordinates[0], [[a0,b0],[a1,b1]] = d3.geoBounds(homeF), sc = Math.cos(23.87*Math.PI/180);
+    const segD = (p, a, b) => { const dx = (b[0]-a[0])*sc, dy = b[1]-a[1], L = dx*dx + dy*dy, t = L ? Math.max(0, Math.min(1, (((p[0]-a[0])*sc)*dx + (p[1]-a[1])*dy)/L)) : 0; return Math.hypot((p[0]-a[0])*sc - t*dx, p[1]-a[1] - t*dy); };
+    let best = homeF.p.lab, bs = -1;
+    for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) { const p = [a0 + (a1-a0)*i/40, b0 + (b1-b0)*j/40]; if (!d3.geoContains(homeF, p)) continue;
+      let dd = 1e9; for (let k = 1; k < ring.length; k++) dd = Math.min(dd, segD(p, ring[k-1], ring[k])); for (const q of O.poi) if (q.in) dd = Math.min(dd, 1.6*Math.hypot((q.x-p[0])*sc, q.y-p[1]));
+      if (dd > bs) { bs = dd; best = p; } }
+    homeF.p.lp = best; }
+  const st = findPoi("壽豐車站"); staP = st ? [st.x, st.y] : homeF.p.lab;
+  const hp = homeF.p, rank = [...feats].sort((a, b) => b.p.area - a.p.area), pos = rank.indexOf(homeF) + 1, max = rank[0].p.area;
+  if ($("figs")) {
+  $("figs").innerHTML = [["面積", fmt(hp.area), "km²"], ["房屋", O.stat.bIn, "棟"], ["道路", fmt(O.stat.roadIn, 1), "km"], ["地標", O.stat.poiIn, "處"], ["相鄰", hp.nb.length, "村"], ["面積排名", pos, "/ 15"]].map(f => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}<small>${f[2]}</small></dd></div>`).join("");
+  $("t1").textContent = O.stat.bIn; $("t2").textContent = fmt(O.stat.roadIn, 1); $("t3").textContent = O.stat.poiIn;
+  $("infoLead").textContent = `壽豐村約 ${fmt(hp.area)} 平方公里，在壽豐鄉 15 個村中面積排第 ${pos}；村內道路合計約 ${fmt(O.stat.roadIn, 1)} 公里。`;
+  $("rank").innerHTML = rank.map(f => `<button type="button" data-v="${esc(f.p.n)}" class="${f === homeF ? "me" : ""}"><span>${esc(f.p.n)}</span><span class="bar"><i style="width:${(f.p.area/max*100).toFixed(1)}%"></i></span><span class="val">${fmt(f.p.area)} km²</span></button>`).join("");
+  const sw = {pri:"#f2ead8", ter:"#f6dc96", min:"#ecd29c", svc:"#ecd29c", trk:"#c9a46a", path:"#fff0c4"};
+  $("roads").innerHTML = O.roads.filter(r => r.n !== "（未命名）").slice(0, 12).map(r => `<tr data-n="${esc(r.n)}"><td><span class="sw" style="background:${sw[r.c]}"></span>${esc(r.n)}</td><td>${esc(r.ref ? (/^\d/.test(r.ref) ? "台" + r.ref + "線" : r.ref) : "")}</td><td class="n">${fmt(r.len, 2)} km</td></tr>`).join("");
+  }
+  $("stamp").textContent += o.ts.slice(0, 10) + "。";
+  $("status").remove();
+  layout(); info(); list(); quests(); guide();
+  const ro = new ResizeObserver(() => { if (box.clientWidth !== W || box.clientHeight !== H) layout(); }); ro.observe(box);
+}).catch(err => { $("status").textContent = "地圖讀取失敗，請重新整理"; console.error(err); });
+}
+</script>
+</body>
+</html>
