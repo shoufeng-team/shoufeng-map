@@ -69,8 +69,8 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 40px}
   <div><b>網站</b><small>每次有人打開網站，都會讀取試算表的最新內容。</small></div>
 </div>
 <ul>
-  <li>網址：<a href="https://1oo1-creator.github.io/shoufeng-map/">https://1oo1-creator.github.io/shoufeng-map/</a>（網站轉移到別的帳號或組織後，網址會跟著改變，見「<a href="#handover">交接</a>」）。</li>
-  <li>GitHub 儲存庫：<a href="https://github.com/1oo1-creator/shoufeng-map">github.com/1oo1-creator/shoufeng-map</a></li>
+  <li>網址：<a href="https://shoufeng-team.github.io/shoufeng-map/">https://shoufeng-team.github.io/shoufeng-map/</a>。網站放在 GitHub 組織「shoufeng-team」底下，換管理者時網址不會改變（只有把網站轉出這個組織時才會改變，見「<a href="#handover">交接</a>」）。</li>
+  <li>GitHub 儲存庫：<a href="https://github.com/shoufeng-team/shoufeng-map">github.com/shoufeng-team/shoufeng-map</a></li>
   <li>試算表裡改了東西，<b>不用按儲存</b>，通常一兩分鐘內，重新整理網站就會看到。</li>
   <li><b>網站有內建的備份資料</b>：試算表讀不到時（例如被刪除、共用設定被改掉），網站會自動改用備份，不會變成空白。但備份是交接當時的內容，不會更新。</li>
 </ul>
@@ -263,7 +263,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 40px}
 <p>目前網站顯示的是內建的 10 篇訪談。<b>試算表裡沒有「村莊情報」分頁時，網站就用內建的內容</b>；有這個分頁，就改用試算表的內容。</p>
 <h3>第一次：匯入「村莊情報」分頁（只做一次）</h3>
 <ol>
-  <li>下載已經轉換好的檔案：<a href="https://github.com/1oo1-creator/shoufeng-map/raw/main/資料/村莊情報.xlsx">村莊情報.xlsx</a>（裡面是現在的 10 篇訪談），存到手機的「檔案」App。</li>
+  <li>下載已經轉換好的檔案：<a href="https://github.com/shoufeng-team/shoufeng-map/raw/main/資料/村莊情報.xlsx">村莊情報.xlsx</a>（裡面是現在的 10 篇訪談），存到手機的「檔案」App。</li>
   <li>照「<a href="#start">開始之前</a>」第 3 點，用 Safari 的桌面版網站打開試算表。</li>
   <li>上方選單按「檔案」→「匯入」→「上傳」→「瀏覽」，選「村莊情報.xlsx」。</li>
   <li>「匯入位置」選「<b>插入新工作表</b>」。</li>
@@ -410,8 +410,16 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 40px}
 <p>試算表的連結<b>不會改變</b>，網站照常運作。注意：個人 Gmail 只能轉給個人 Gmail，學校或公司帳號可能無法轉。</p>
 <div class="warn"><b>不要另外複製一份新的試算表來用</b>　網站只認得程式裡寫的那一份試算表。如果真的要換成新的試算表，要請 Claude 或會寫網頁的人修改 <code>index.html</code> 裡的 <code>const SHEET = "…"</code>。</div>
 
-<h3>網站放進 GitHub 組織（建議，只要做一次）</h3>
-<p>組織可以有好幾位管理者，以後換人只要在組織裡加人、退出，<b>網址和 QR Code 都不用再改</b>。</p>
+<h3>換管理者（網站已經在組織「shoufeng-team」裡）</h3>
+<p>網站已經放在 GitHub 組織 <a href="https://github.com/shoufeng-team">shoufeng-team</a> 底下。組織可以有好幾位管理者，換人時<b>網址和 QR Code 都不用改</b>：</p>
+<ol>
+  <li><b>加入新的管理者</b>：打開 <a href="https://github.com/orgs/shoufeng-team/people">github.com/orgs/shoufeng-team/people</a> →「Invite member」→ 輸入對方的 GitHub 使用者名稱 → 角色選「Owner」。對方在 GitHub 寄來的信裡按「接受」。</li>
+  <li><b>確認對方已經是 Owner</b>：在同一頁的成員清單裡，對方名字旁邊顯示「Owner」。</li>
+  <li><b>要離開的人退出</b>：在成員清單找到自己 →「Leave」，或請其他 Owner 移除。組織裡至少要留一位 Owner。</li>
+  <li>需要用 Claude 時，由新的 Owner 重新允許 Claude 使用這個儲存庫（見「<a href="#claude">請 Claude 修改</a>」）。</li>
+</ol>
+<h3>參考：建立組織並把網站轉進去的步驟</h3>
+<p>這已經做過了，留著給以後需要時參考（例如要搬到另一個組織）。</p>
 <ol>
   <li><b>建立組織</b>：GitHub 右上角頭像 →「Your organizations」→「New organization」→ 選免費方案「Free」→ 輸入組織名稱（例如 <code>shoufeng-village</code>，會出現在網址裡）、聯絡信箱 → 選「My personal account」→ 完成。</li>
   <li><b>把網站轉進組織</b>：打開儲存庫 →「Settings」→ 拉到最下面「Danger Zone」→「Transfer」→ 選「Select one of my organizations」→ 選剛建立的組織 → 照畫面輸入儲存庫名稱確認 →「I understand, transfer this repository」。</li>
