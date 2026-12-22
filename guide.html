@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>壽豐村冒險地圖・維護說明</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Cubic11";src:url(fonts/Cubic_11.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--cream:#fffaf0;--cream2:#fff1d6;--wood:#7a4a2a;--edge:#3d2414;--ink:#3b2a20;--mut:#7d6452;--pink:#ff7aa2;--pink2:#e5507f;--mint:#4cc38a;--sun:#ffd84a;--blue:#4aa3f0;--sky:#e6f6ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.75 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:var(--pink2)}
+h1,h2,h3,.tab,.chip{font-family:"Cubic11",system-ui,sans-serif;font-weight:400}
+header{background:var(--wood);color:#fff;padding:36px 16px 30px;border-bottom:4px solid var(--edge)}
+header .in,main{max-width:860px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 10px;text-shadow:3px 3px 0 var(--edge)}
+header p{margin:0;color:#ffe9d6}
+nav{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:4px solid var(--wood);box-shadow:0 3px 0 var(--edge)}
+nav .in{max-width:860px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:thin}
+nav a{flex:none;font-family:"Cubic11",system-ui,sans-serif;text-decoration:none;color:var(--ink);padding:6px 10px;border-radius:8px;min-height:36px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--cream2)}
+main{padding:34px 16px 60px}
+section{position:relative;background:var(--cream);border:4px solid var(--wood);border-radius:12px;box-shadow:0 0 0 3px var(--edge),5px 6px 0 3px #0002;padding:34px 20px 18px;margin:0 0 48px}
+section>.tab{position:absolute;top:-18px;left:16px;background:var(--pink);color:#fff;border:3px solid var(--edge);border-radius:8px;padding:0 12px;line-height:30px;font-size:16px}
+section:nth-of-type(4n+2)>.tab{background:var(--mint)}section:nth-of-type(4n+3)>.tab{background:var(--sun);color:var(--edge)}section:nth-of-type(4n)>.tab{background:var(--blue)}
+h2{font-size:clamp(24px,4.6vw,30px);line-height:1.2;margin:0 0 12px;color:var(--edge)}
+h3{font-size:20px;line-height:1.3;margin:26px 0 8px;color:var(--edge)}
+p{margin:0 0 12px}
+ol,ul{margin:0 0 14px;padding-left:1.4em}li{margin-bottom:6px}
+.warn,.tip{border-radius:10px;padding:10px 14px;margin:0 0 14px;border:3px solid}
+.warn{background:#ffe8ee;border-color:var(--pink2)}.tip{background:#e6f7ee;border-color:var(--mint)}
+.warn b,.tip b{font-family:"Cubic11",system-ui,sans-serif;font-weight:400}
+code,kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:#fff;border:1px solid #d9c4a8;border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+pre{background:#fff;border:2px solid #d9c4a8;border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;margin:0 0 16px;background:#fff;border:2px solid #d9c4a8;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #ead9c2}
+th{background:var(--cream2);font-weight:600}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;background:var(--sun);border:2px solid var(--edge);border-radius:6px;padding:0 6px;font-size:14px;line-height:1.6;margin-right:4px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 16px;text-align:center}
+.flow div{background:#fff;border:3px solid var(--edge);border-radius:10px;padding:10px 6px}
+.flow b{display:block;font-family:"Cubic11",system-ui,sans-serif;font-weight:400;font-size:18px;color:var(--edge)}
+.flow small{color:var(--mut);font-size:14px;line-height:1.4;display:block}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 40px}
+@media(max-width:600px){body{font-size:16px}section{padding:32px 14px 14px}table{font-size:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid #ead9c2}.stack td{display:flow-root;border:0;padding:2px 10px 2px 7.4em}.stack td::before{content:attr(data-l);float:left;width:6.8em;margin-left:-7em;color:var(--mut)}.stack td:empty{display:none}
+ .flow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+  <h1>壽豐村冒險地圖・維護說明</h1>
+  <p>給接手維護網站的社區夥伴。只要會用 Google 試算表，就能更新大部分內容；用手機也可以。</p>
+</div></header>
+<nav aria-label="章節"><div class="in">
+  <a href="#overview">網站怎麼運作</a><a href="#where">想改什麼</a><a href="#start">開始之前</a><a href="#poi">地標</a><a href="#photo">照片</a><a href="#quest">任務</a><a href="#quiz">問答題</a><a href="#village">村莊情報</a><a href="#contact">聯絡與回饋</a><a href="#check">確認與排錯</a><a href="#share">共用與權限</a><a href="#claude">請 Claude 修改</a><a href="#handover">交接</a><a href="#rules">授權與注意</a><a href="#tech">技術附錄</a>
+</div></nav>
+<main>
+
+<section id="overview"><span class="tab">一</span>
+<h2>網站怎麼運作</h2>
+<p>網站由三個部分組成：</p>
+<div class="flow">
+  <div><b>Google 試算表</b><small>放地標、任務、問答題、聯絡方式等資料。大家一起編輯的地方。</small></div>
+  <div><b>GitHub</b><small>放網站本身的檔案（程式、照片、字型）。網站就是從這裡發布的。</small></div>
+  <div><b>網站</b><small>每次有人打開網站，都會讀取試算表的最新內容。</small></div>
+</div>
+<ul>
+  <li>網址：<a href="https://1oo1-creator.github.io/shoufeng-map/">https://1oo1-creator.github.io/shoufeng-map/</a>（網站轉移到別的帳號或組織後，網址會跟著改變，見「<a href="#handover">交接</a>」）。</li>
+  <li>GitHub 儲存庫：<a href="https://github.com/1oo1-creator/shoufeng-map">github.com/1oo1-creator/shoufeng-map</a></li>
+  <li>試算表裡改了東西，<b>不用按儲存</b>，通常一兩分鐘內，重新整理網站就會看到。</li>
+  <li><b>網站有內建的備份資料</b>：試算表讀不到時（例如被刪除、共用設定被改掉），網站會自動改用備份，不會變成空白。但備份是交接當時的內容，不會更新。</li>
+</ul>
+</section>
+
+<section id="where"><span class="tab">二</span>
+<h2>想改什麼？去哪裡改</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>想改的東西</th><th>在哪裡改</th><th>需要什麼</th></tr></thead>
+<tbody>
+<tr><td>新增、修改、隱藏、刪除地標</td><td>試算表「地標」分頁</td><td>試算表編輯權限</td></tr>
+<tr><td>地標的照片</td><td>GitHub 的 img 資料夾＋試算表</td><td>GitHub 權限（或改用照片網址）</td></tr>
+<tr><td>任務</td><td>試算表「任務」分頁</td><td>試算表編輯權限</td></tr>
+<tr><td>問答挑戰的題目</td><td>試算表「是非題」「選擇題」分頁</td><td>試算表編輯權限</td></tr>
+<tr><td>村莊情報（訪談文章）</td><td>試算表「村莊情報」分頁（第一次要先匯入）</td><td>試算表編輯權限</td></tr>
+<tr><td>聯絡方式、回報問題按鈕</td><td>試算表「網站設定」分頁</td><td>試算表編輯權限</td></tr>
+<tr><td>新增地標類別</td><td>網站程式</td><td>GitHub 權限＋Claude 或會寫網頁的人</td></tr>
+<tr><td>外觀、版面、小遊戲規則、新頁面、徽章條件</td><td>網站程式</td><td>GitHub 權限＋Claude 或會寫網頁的人</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="start"><span class="tab">三</span>
+<h2>開始之前</h2>
+<h3>1. 取得試算表的編輯權限</h3>
+<p>請試算表的擁有者（或任何一位已經是「編輯者」的人）按「共用」，輸入你的 Gmail，權限選「編輯者」。你會收到一封邀請信，點開就能編輯。</p>
+<h3>2. 用手機編輯的兩種方式</h3>
+<ul>
+  <li><b>Google 試算表 App</b>：改格子內容、新增一行、刪除一行都可以，最方便。</li>
+  <li><b>Safari／Chrome 的「桌面版網站」</b>：App 裡沒有的功能（例如「匯入」「資料驗證」「版本記錄」）要用這個。</li>
+</ul>
+<h3>3. iPhone 點連結一直跳到 App 怎麼辦</h3>
+<p>手機有裝 Google 試算表 App 時，點試算表連結會自動跳進 App。要留在瀏覽器裡：</p>
+<ol>
+  <li>打開 Safari，在網址列<b>自己打字</b>輸入 <code>sheets.google.com</code>（不要點連結）。</li>
+  <li>登入 Google 帳號。</li>
+  <li>按網址列左邊的「大小」圖示 →「切換為桌面版網站」。Chrome 則是按「⋮」→ 勾選「電腦版網站」。</li>
+  <li>在清單裡點試算表的名稱打開。在這個頁面裡點檔案，就不會跳到 App。</li>
+</ol>
+<div class="warn"><b>最重要的規則</b>　每個分頁的<b>第一行是欄位名稱</b>，網站靠它找資料。請不要修改、刪除或調換第一行，也不要改分頁的名稱。</div>
+</section>
+
+<section id="poi"><span class="tab">四</span>
+<h2>地標</h2>
+<h3>欄位說明</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>欄位</th><th>必填</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>顯示</td><td>是</td><td>「是」顯示，「否」隱藏。</td></tr>
+<tr><td>名稱</td><td>是</td><td>地標名稱，<b>不能和其他地標重複</b>，重複的只會顯示第一個。</td></tr>
+<tr><td>類別</td><td>是</td><td>從下拉選單選：交通、公共設施、學校、宗教、醫療、餐飲、社會福利、文化、購物、住宿、景點與歷史。打其他字，地標不會顯示。</td></tr>
+<tr><td>緯度</td><td>是</td><td>例如 23.8676813（台灣的緯度大約是 22～25）。</td></tr>
+<tr><td>經度</td><td>是</td><td>例如 121.5091411（台灣的經度大約是 120～122）。</td></tr>
+<tr><td>副標題</td><td></td><td>名稱下面的小字，例如全名或別名。</td></tr>
+<tr><td>地址</td><td></td><td>顯示在地標資訊裡。</td></tr>
+<tr><td>怎麼去</td><td></td><td>交通方式或路線說明。</td></tr>
+<tr><td>電話</td><td></td><td>公開的電話號碼。不要放私人手機。</td></tr>
+<tr><td>時間</td><td></td><td>營業或開放時間。可以在格子裡換行。</td></tr>
+<tr><td>Google 地圖搜尋用地址</td><td></td><td>網站「在 Google 地圖搜尋」按鈕使用的文字，通常填地址。空著的話，改用座標開啟。</td></tr>
+<tr><td>照片檔名</td><td></td><td>見「<a href="#photo">照片</a>」。</td></tr>
+<tr><td>照片說明</td><td></td><td>描述照片內容，給看不到圖片的人（例如用螢幕報讀的人）。</td></tr>
+<tr><td>照片來源</td><td></td><td>例如「照片：本站自行拍攝（人物已模糊處理）」。</td></tr>
+<tr><td>縮圖位置</td><td></td><td>小縮圖要對準照片的哪裡，例如 <code>50% 30%</code>（左右、上下）。通常空著就好。</td></tr>
+<tr><td>介紹</td><td></td><td>完整介紹的內容，寫法見下面。</td></tr>
+<tr><td>備註</td><td></td><td>顯示在介紹最下面的提醒，例如「公休日會公告在臉書粉絲專頁」。</td></tr>
+<tr><td>來源</td><td></td><td>「本站」或「OpenStreetMap」，見下面說明。新增的地標選「本站」或空著。</td></tr>
+</tbody></table></div>
+
+<h3>新增一個地標</h3>
+<ol>
+  <li>打開「地標」分頁，拉到最下面，在第一個空白行填資料。</li>
+  <li>「顯示」選「是」，填「名稱」，從下拉選單選「類別」。</li>
+  <li>查座標：打開 Google 地圖 App，<b>長按</b>地標的位置，會掉一根紅色圖釘。往上拉資訊卡，或看搜尋框，會出現像 <code>23.8676813, 121.5091411</code> 的數字。按一下可以複製。</li>
+  <li>逗號<b>前面</b>的數字貼到「緯度」，<b>後面</b>的貼到「經度」。</li>
+  <li>其他欄位有資料就填，沒有就空著。</li>
+  <li>等一兩分鐘，重新整理網站，確認新地標出現在地圖和清單裡。</li>
+</ol>
+<div class="tip"><b>小提醒</b>　地標在不在「壽豐村內」是網站用村界自動判斷的，不用自己填。村外的地標也會顯示，只是會標示「壽豐村外」，而且不會算進地標圖鑑。</div>
+
+<h3>修改、隱藏、刪除</h3>
+<ul>
+  <li><b>修改</b>：直接改格子內容。</li>
+  <li><b>隱藏</b>（建議）：「顯示」改成「否」。地標從網站消失，資料還在，改回「是」就恢復。</li>
+  <li><b>刪除</b>：在 App 裡長按左邊的行號 →「刪除列」。刪了就找不回來，除非用「版本記錄」還原。</li>
+</ul>
+<div class="warn"><b>改名稱要注意</b>　任務的路線是用地標名稱找地標的。地標改名後，請到「任務」分頁，把路線裡的舊名稱也一起改掉，不然那個路線點會消失。名稱為「壽豐車站」的地標也是距離計算的起點，請不要改名或刪除。</div>
+
+<h3>「來源」是 OpenStreetMap 的地標</h3>
+<p>這些地標原本的資料來自 OpenStreetMap（開放的地圖資料）。它們在網站上只顯示類別、位置、電話和時間，<b>沒有</b>「查看完整介紹」按鈕。如果想幫它加上照片和介紹，把「來源」改成「本站」，再填其他欄位。</p>
+
+<h3>「介紹」欄的寫法</h3>
+<p>用幾個簡單的符號，網站就會自動排版。在格子裡換行：電腦按 <kbd>Alt</kbd>＋<kbd>Enter</kbd>（Mac 按 <kbd>⌘</kbd>＋<kbd>Enter</kbd>）；手機 App 在編輯時按鍵盤的換行鍵。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>寫法</th><th>網站上的樣子</th></tr></thead>
+<tbody>
+<tr><td><code>【服務對象】</code></td><td>一行只寫這個，就是一個小標題。</td></tr>
+<tr><td>一般文字</td><td>一行一段。</td></tr>
+<tr><td><code>・長照家庭照顧者</code></td><td>同一個小標題下，每一行都用「・」開頭：變成一顆一顆的小標籤。</td></tr>
+<tr><td><code>・共餐服務：提供營養午餐</code></td><td>每一行都有「・」也都有全形「：」：變成「名稱＋說明」的表格。</td></tr>
+<tr><td><code>■一、早期籌備</code><br><code>・2001年：成立籌備會</code></td><td>用「■」開頭的行，下面接「・年份：事件」：變成時間軸。</td></tr>
+</tbody></table></div>
+<p>範例：</p>
+<pre>【服務對象】
+・長照家庭照顧者
+・身障家庭照顧者
+【背景故事與文化】
+為協助家庭照顧者減輕照顧壓力……</pre>
+<p>不確定怎麼寫，就看看現有地標的「介紹」欄，照著改最快。</p>
+</section>
+
+<section id="photo"><span class="tab">五</span>
+<h2>照片</h2>
+<div class="warn"><b>上傳前一定要做</b>
+<ul style="margin:6px 0 0">
+  <li>只用<b>自己拍的</b>照片，不要用網路上找的圖，以免侵權。</li>
+  <li>把<b>人臉、車牌、私人電話、門牌以外的個人資料</b>模糊處理。可以用手機修圖 App 的「馬賽克」或「模糊」功能。</li>
+  <li>照片裡如果有廣告看板上的人像，也建議模糊。</li>
+</ul></div>
+<h3>建議的照片規格</h3>
+<ul>
+  <li>格式：JPG（iPhone 從 Safari 上傳時，通常會自動轉成 JPG）。</li>
+  <li>寬度約 1000 像素，檔案不要超過 1 MB，網站才不會太慢。</li>
+  <li>檔名用<b>英文小寫、數字和「-」</b>，不要有空格和中文，例如 <code>shoufeng-cafe.jpg</code>。</li>
+</ul>
+<h3>方法一：上傳到 GitHub（需要 GitHub 權限）</h3>
+<ol>
+  <li>先在「檔案」App 裡把照片<b>重新命名</b>（長按照片 →「重新命名」），名稱不能和 img 資料夾裡已有的照片一樣，不然會把舊照片蓋掉。</li>
+  <li>用瀏覽器打開網站的 GitHub 儲存庫，點進 <code>img</code> 資料夾。畫面太擠的話，切換成桌面版網站。</li>
+  <li>按「Add file」→「Upload files」，選照片。</li>
+  <li>按最下面綠色的「Commit changes」。</li>
+  <li>回到試算表，在地標的「照片檔名」填檔名（例如 <code>shoufeng-cafe.jpg</code>，不用寫 img/），並填「照片說明」和「照片來源」。</li>
+  <li>等一兩分鐘，網站就會顯示照片。</li>
+</ol>
+<h3>方法二：填照片網址</h3>
+<p>「照片檔名」也可以直接填 <code>https://</code> 開頭的照片網址。注意：網址必須是<b>圖片本身</b>（打開後只有一張照片），而且要長期有效；放在別人的網站上，對方刪掉照片，網站就會破圖。</p>
+<h3>一個地標放好幾張照片</h3>
+<p>「照片檔名」「照片說明」裡，每一張照片各寫一行，順序要對應。「照片來源」只寫一行的話，所有照片共用。</p>
+<p>沒有照片也完全沒關係，地標一樣會正常顯示。</p>
+</section>
+
+<section id="quest"><span class="tab">六</span>
+<h2>任務</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>欄位</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>顯示</td><td>「是」顯示，「否」隱藏。</td></tr>
+<tr><td>編號</td><td>任務的代號，網站上顯示成「任務 1」「任務 2」……並依編號排序。</td></tr>
+<tr><td>任務名稱</td><td>任務的標題。</td></tr>
+<tr><td>任務說明</td><td>要做什麼。</td></tr>
+<tr><td>路線</td><td>地標名稱，用「 → 」連接，例如 <code>壽豐車站 → 壽豐菜攤</code>。名稱要和「地標」分頁<b>完全一樣</b>。空著就是「體驗任務」（沒有地點）。</td></tr>
+</tbody></table></div>
+<div class="warn"><b>編號不要改</b>　玩家打勾的進度和徽章，都是用編號記錄的。
+<ul style="margin:6px 0 0">
+  <li>不要更改現有任務的編號，也不要把一個編號拿去給完全不同的任務用，不然玩家原本的打勾會對到錯的任務。</li>
+  <li>新增任務請用新的編號（例如 41、42）。</li>
+  <li><b>任務 40</b> 是「完成任意 20 項後自動完成」的特殊任務，請保留編號 40。</li>
+</ul></div>
+<h3>徽章（寫在程式裡，用任務編號計算）</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>徽章</th><th>條件</th></tr></thead>
+<tbody>
+<tr><td>初來乍到</td><td>完成任意 1 個任務</td></tr>
+<tr><td>文化探索家</td><td>任務 8、16、17、18、19、20、23、24、32 中完成 5 個</td></tr>
+<tr><td>傳統工藝達人</td><td>任務 17、18、19、21 中完成 1 個</td></tr>
+<tr><td>社區關懷使者</td><td>任務 25、26、28、31、36 中完成 3 個</td></tr>
+<tr><td>歷史記憶收藏家</td><td>任務 13、16、22、32、34 中完成 1 個</td></tr>
+<tr><td>壽豐探索達人</td><td>完成任意 20 個任務</td></tr>
+<tr><td>壽豐探索大師</td><td>完成全部任務（數量會跟著試算表自動調整）</td></tr>
+</tbody></table></div>
+<p>隱藏上表中的任務，相關徽章可能變得比較難拿。想改徽章條件，要改程式（見「<a href="#claude">請 Claude 修改</a>」）。</p>
+</section>
+
+<section id="quiz"><span class="tab">七</span>
+<h2>問答題</h2>
+<p>問答挑戰分 <b>5 個階段</b>，每階段 20 題（是非題 10 題＋選擇題 10 題，順序隨機），每階段有 3 顆愛心，錯 3 題就 GAME OVER。每次挑戰都會重新抽題，同一局裡的題目不會重複。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>分頁</th><th>欄位</th></tr></thead>
+<tbody>
+<tr><td>是非題</td><td>顯示、題目、答案（下拉選「是」或「非」）</td></tr>
+<tr><td>選擇題</td><td>顯示、題目、選項A、選項B、選項C、選項D、答案（下拉選 A～D）</td></tr>
+</tbody></table></div>
+<ul>
+  <li>要有 5 個階段，「顯示」為「是」的是非題和選擇題<b>各至少要 50 題</b>。題目超過 50 題的話，每次會隨機抽。不足 50 題時，階段數會自動減少；任一種少於 10 題時，網站會改用內建的備份題目。</li>
+  <li>選擇題的四個選項都要填，答案欄只填字母。少填的題目不會出現。</li>
+  <li>題目內容請先查證，避免把錯誤的資訊教給大家。</li>
+</ul>
+</section>
+
+<section id="village"><span class="tab">八</span>
+<h2>村莊情報</h2>
+<p>目前網站顯示的是內建的 10 篇訪談。<b>試算表裡沒有「村莊情報」分頁時，網站就用內建的內容</b>；有這個分頁，就改用試算表的內容。</p>
+<h3>第一次：匯入「村莊情報」分頁（只做一次）</h3>
+<ol>
+  <li>下載已經轉換好的檔案：<a href="https://github.com/1oo1-creator/shoufeng-map/raw/main/資料/村莊情報.xlsx">村莊情報.xlsx</a>（裡面是現在的 10 篇訪談），存到手機的「檔案」App。</li>
+  <li>照「<a href="#start">開始之前</a>」第 3 點，用 Safari 的桌面版網站打開試算表。</li>
+  <li>上方選單按「檔案」→「匯入」→「上傳」→「瀏覽」，選「村莊情報.xlsx」。</li>
+  <li>「匯入位置」選「<b>插入新工作表</b>」。</li>
+  <li>按「匯入資料」。最下面會多出「村莊情報」分頁，就完成了。</li>
+</ol>
+<div class="warn"><b>千萬不要選「取代試算表」</b>　那會把地標、任務、題目全部蓋掉。如果不小心選錯，先不要做其他修改，用「檔案」→「版本記錄」還原到匯入前的版本。</div>
+<h3>欄位</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>欄位</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>顯示</td><td>「是」顯示，「否」隱藏。</td></tr>
+<tr><td>順序</td><td>數字小的排前面。網站上的編號（一、二、三……）和「十篇社區訪談」的篇數會自動計算。</td></tr>
+<tr><td>標題</td><td>例如「村長」。</td></tr>
+<tr><td>副標題</td><td>標題下面的小字，可以空著。</td></tr>
+<tr><td>內容</td><td>整篇文章，寫法見下面。</td></tr>
+</tbody></table></div>
+<h3>「內容」的寫法</h3>
+<ul>
+  <li><code>【小標題】</code>：一行只寫小標題，用【】框起來。</li>
+  <li>一般文字：一行一段。</li>
+  <li><code>○</code>：打碼的名字，例如「欣○姐」。網站會自動標示出來（用電腦時，滑鼠移過去會顯示「名字已部分隱藏」）。</li>
+  <li><code>※</code> 開頭的一行：灰色的小提醒，例如「※ 為保護個人隱私，文中人名已部分隱藏，以「○」表示。」</li>
+</ul>
+<div class="tip"><b>隱私提醒</b>　訪談裡提到一般民眾（不是公開身分的人）時，請把名字的一部分換成「○」，並保留那行「※」隱私說明。</div>
+</section>
+
+<section id="contact"><span class="tab">九</span>
+<h2>聯絡與回饋</h2>
+<p>試算表的「網站設定」分頁控制網站上的聯絡方式。A 欄是項目名稱，B 欄是內容：</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>項目（A 欄，一字不差）</th><th>內容（B 欄）</th></tr></thead>
+<tbody>
+<tr><td>負責單位</td><td>例如：壽豐村辦公室</td></tr>
+<tr><td>聯絡電話</td><td>例如：03-865xxxx</td></tr>
+<tr><td>電子信箱</td><td>例如：xxx@gmail.com</td></tr>
+<tr><td>回饋說明</td><td>例如：網站資料有錯誤或建議，歡迎告訴我們！</td></tr>
+<tr><td>回饋表單連結</td><td>Google 表單的網址（https:// 開頭）</td></tr>
+</tbody></table></div>
+<ul>
+  <li>有填的項目會顯示在「關於」頁最上面的「聯絡與回饋」方框裡；空著的不顯示；全部空著時，整個方框都不顯示。</li>
+  <li>有填「回饋表單連結」時，會出現「回報問題」按鈕，網站最下面也會出現「回報問題」連結。</li>
+  <li>網站是公開的，請填<b>機構的公開聯絡方式</b>，不要填個人手機或私人信箱。</li>
+</ul>
+<h3>建立 Google 表單收回饋</h3>
+<ol>
+  <li>打開 <code>forms.google.com</code>（或 Google 表單 App），建立空白表單。</li>
+  <li>建議題目：「你發現了什麼問題？」（段落）、「和哪個地標或頁面有關？」（簡答）、「聯絡方式（選填）」（簡答）。</li>
+  <li>在「回覆」分頁可以連結到一份試算表，回覆會自動整理進去。</li>
+  <li>按「傳送」→ 連結圖示 → 複製網址，貼到「網站設定」的「回饋表單連結」。</li>
+  <li>換負責人時，把表單用「新增協作者」分享給新的人即可。</li>
+</ol>
+</section>
+
+<section id="check"><span class="tab">十</span>
+<h2>確認與排錯</h2>
+<h3>改完之後怎麼確認</h3>
+<ol>
+  <li>等一兩分鐘。</li>
+  <li>重新整理網站（手機往下拉，或按瀏覽器的重新整理）。</li>
+  <li>到「冒險地圖」或「地標圖鑑」找找看。村外的地標要在地圖右邊的清單取消勾選「只列壽豐村內」才看得到。</li>
+</ol>
+<h3>地標沒出現？依序檢查</h3>
+<ol>
+  <li>「顯示」是不是「是」？</li>
+  <li>「類別」是不是下拉選單裡的 11 種之一（不能有多餘的空格或錯字）？</li>
+  <li>緯度、經度是不是數字？有沒有填反（緯度約 23.8，經度約 121.5）？</li>
+  <li>名稱有沒有和其他地標重複？</li>
+  <li>第一行的欄位名稱有沒有被改掉？</li>
+</ol>
+<h3>整個網站的內容都變回舊的？</h3>
+<p>代表網站讀不到試算表，改用了內建備份。常見原因：</p>
+<ul>
+  <li>試算表的「一般存取權」被改成「限制」。要改回「知道連結的任何人」＋「檢視者」。</li>
+  <li>試算表被刪除或移到別的帳號後又被刪除。</li>
+  <li>分頁名稱或第一行欄位名稱被改掉。</li>
+</ul>
+<h3>改壞了怎麼辦</h3>
+<p>Google 試算表會自動保存每一次修改。用瀏覽器的桌面版網站打開試算表 →「檔案」→「版本記錄」→「查看版本記錄」，選一個之前的版本，按「還原這個版本」。</p>
+</section>
+
+<section id="share"><span class="tab">十一</span>
+<h2>共用與權限</h2>
+<h3>Google 試算表的正確共用設定</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>對象</th><th>權限</th><th>為什麼</th></tr></thead>
+<tbody>
+<tr><td>知道連結的任何人（一般存取權）</td><td>檢視者</td><td>讓網站讀得到資料。只能看，不能改。</td></tr>
+<tr><td>指定的社區夥伴（輸入 Gmail）</td><td>編輯者</td><td>可以一起編輯。</td></tr>
+</tbody></table></div>
+<div class="warn"><b>絕對不要</b>把「一般存取權」設成「編輯者」。網站程式裡寫著試算表的連結，任何人都可能找到它；設成編輯者，陌生人就能亂改或刪光資料。也因為任何人都可能看到內容，試算表裡<b>不要放私人資料</b>。</div>
+<h3>GitHub 的權限</h3>
+<ul>
+  <li>儲存庫是「公開」的：任何人都<b>看得到</b>網站的檔案，但只有擁有者、組織成員或協作者能<b>修改</b>。</li>
+  <li>平常只改試算表的人，不需要 GitHub 權限。</li>
+  <li>需要上傳照片或改程式的人，才需要 GitHub 權限：
+    <ul>
+      <li><b>網站在組織底下（建議）</b>：組織管理者到組織的「People」→「Invite member」邀請對方。</li>
+      <li><b>網站在個人帳號底下</b>：擁有者到儲存庫「Settings」→「Collaborators」→「Add people」邀請對方。對方能修改檔案，但不能改設定。</li>
+    </ul>
+  </li>
+</ul>
+</section>
+
+<section id="claude"><span class="tab">十二</span>
+<h2>請 Claude 修改網站</h2>
+<p>新增類別、改外觀、加新功能這類事情要改程式。不會寫程式的話，可以請 Claude（Anthropic 的 AI 助理）幫忙。<b>不需要共用任何人的 Claude 帳號</b>：網站放在 GitHub 上，任何對這個儲存庫有修改權限的人，都能用自己的 Claude 修改。</p>
+<h3>需要準備</h3>
+<ul>
+  <li>自己的 GitHub 帳號，而且對這個儲存庫有修改權限（組織管理者、協作者或擁有者）。</li>
+  <li>自己的 Claude 帳號，而且能使用 <b>Claude Code</b>（可以連接 GitHub、直接修改檔案的功能）。可能需要付費方案，請以 Claude 官方說明為準。</li>
+</ul>
+<h3>第一次設定</h3>
+<ol>
+  <li>在 Claude 裡連接 GitHub（Claude 會提供連結）。登入 Claude 的方式和登入 GitHub 的方式不用一樣。</li>
+  <li>GitHub 會問要允許 Claude 使用哪些儲存庫：選「Only select repositories」→ 選這個網站的儲存庫 →「Install &amp; Authorize」。網站在組織底下時，這一步要由組織的管理者來做。</li>
+  <li>這個「安裝」只是 GitHub 網站上的權限設定，不會在手機上安裝任何東西；之後可以在 GitHub「Settings」→「Applications」取消。</li>
+</ol>
+<h3>開始修改</h3>
+<p>開一個新的 Claude Code 對話，選擇這個網站的儲存庫，然後說明想改什麼。可以參考這些說法：</p>
+<pre>我負責維護「壽豐村冒險地圖」網站（就是這個儲存庫）。
+請先讀 CLAUDE.md 和 guide.html 了解網站怎麼運作，
+然後幫我新增一個地標類別「藝術」，圖示畫一個調色盤，風格要和現有的像素圖示一致。
+改完後請上傳到 main，並告訴我還需要在試算表做什麼。</pre>
+<pre>請幫我把「文化探索家」徽章的條件改成：任務 8、16、41 中完成 2 個。</pre>
+<pre>問答挑戰改成每階段 4 顆愛心。</pre>
+<ul>
+  <li>新的 Claude 不會記得以前的對話，但它會讀儲存庫裡的檔案。<code>CLAUDE.md</code> 和這份說明就是寫給它看的。</li>
+  <li>改完等 1～2 分鐘，用手機打開網站確認，電腦版和手機版都看看。</li>
+  <li>不滿意可以請 Claude 還原，GitHub 會保留每一次修改的紀錄。</li>
+</ul>
+<div class="tip"><b>新增類別後</b>　除了程式，還要在試算表「地標」分頁的「類別」下拉選單加上新類別：用桌面版網站點欄位字母 C 選取整欄 →「資料」→「資料驗證」→ 點規則 →「新增其他項目」→ 輸入一模一樣的名稱 →「完成」。</div>
+</section>
+
+<section id="handover"><span class="tab">十三</span>
+<h2>交接給下一位負責人</h2>
+<p>交接都是「現在的負責人按轉移，下一位用自己的帳號按接受」，<b>不需要給對方自己的帳號密碼</b>。</p>
+<h3>交接 Google 試算表</h3>
+<ol>
+  <li>現任：按「共用」→ 加入下一位的 Gmail，權限「編輯者」。</li>
+  <li>現任：再打開「共用」，在對方名字旁的權限選單選「轉移擁有權」。</li>
+  <li>下一位：在 Google 寄來的信裡按「接受」。</li>
+  <li>現任：可以把自己從共用名單移除。</li>
+</ol>
+<p>試算表的連結<b>不會改變</b>，網站照常運作。注意：個人 Gmail 只能轉給個人 Gmail，學校或公司帳號可能無法轉。</p>
+<div class="warn"><b>不要另外複製一份新的試算表來用</b>　網站只認得程式裡寫的那一份試算表。如果真的要換成新的試算表，要請 Claude 或會寫網頁的人修改 <code>index.html</code> 裡的 <code>const SHEET = "…"</code>。</div>
+
+<h3>網站放進 GitHub 組織（建議，只要做一次）</h3>
+<p>組織可以有好幾位管理者，以後換人只要在組織裡加人、退出，<b>網址和 QR Code 都不用再改</b>。</p>
+<ol>
+  <li><b>建立組織</b>：GitHub 右上角頭像 →「Your organizations」→「New organization」→ 選免費方案「Free」→ 輸入組織名稱（例如 <code>shoufeng-village</code>，會出現在網址裡）、聯絡信箱 → 選「My personal account」→ 完成。</li>
+  <li><b>把網站轉進組織</b>：打開儲存庫 →「Settings」→ 拉到最下面「Danger Zone」→「Transfer」→ 選「Select one of my organizations」→ 選剛建立的組織 → 照畫面輸入儲存庫名稱確認 →「I understand, transfer this repository」。</li>
+  <li><b>確認網站還開著</b>：儲存庫「Settings」→「Pages」，「Branch」要是 <code>main</code>、資料夾 <code>/ (root)</code>。新網址會顯示在頁面上方，格式是 <code>組織名稱.github.io/shoufeng-map</code>。</li>
+  <li><b>加入其他管理者</b>：組織頁面 →「People」→「Invite member」→ 輸入對方的 GitHub 使用者名稱 → 角色選「Owner」。對方在信裡按接受。</li>
+  <li><b>（需要用 Claude 時）</b>由組織管理者重新允許 Claude 使用這個儲存庫（見「<a href="#claude">請 Claude 修改</a>」）。</li>
+  <li><b>原本的負責人退出</b>：確定已經有其他 Owner 後，在組織「People」找到自己 →「Leave」或請別的 Owner 移除。</li>
+</ol>
+<h3>直接轉給某個人（不建立組織）</h3>
+<p>儲存庫「Settings」→「Danger Zone」→「Transfer」→ 選「Specify an organization or username」→ 輸入對方的 GitHub 使用者名稱 → 確認。對方在信裡按接受後，到「Settings」→「Pages」確認網站還開著。</p>
+<div class="warn"><b>網址會改變</b>　轉移後網址會變成新擁有者（或組織）的名稱開頭，舊網址會打不開。請重新製作 QR Code，並更新所有印出來的海報、文宣；這份說明裡的連結也要跟著改。</div>
+</section>
+
+<section id="rules"><span class="tab">十四</span>
+<h2>授權與注意事項</h2>
+<ul>
+  <li><b>OpenStreetMap</b>：地圖的道路、建物、水系和部分地標來自 OpenStreetMap，採 ODbL 授權。網站底部和「關於」頁的「© OpenStreetMap 貢獻者」標示<b>不能刪除</b>。</li>
+  <li><b>村界</b>：來自內政部國土測繪中心的開放資料，需標示出處。</li>
+  <li><b>字型</b>：俐方體11號（Cubic 11），SIL Open Font License，授權文字在 <code>fonts/OFL.txt</code>。</li>
+  <li><b>照片</b>：只放自己拍的照片，模糊人臉、車牌和個人資料。</li>
+  <li><b>不要大量複製 Google 地圖的資料</b>（例如整批抄店家評論、照片、營業資訊），Google 的使用條款不允許。自己查證、自己寫的資料最安全。</li>
+  <li><b>非官方聲明</b>：「關於」頁寫著本站是非官方網站、與政府機關和店家無關。如果之後由正式單位接手，可以請人修改這段文字。</li>
+  <li><b>個人資料</b>：試算表和網站都是公開的，不要放一般民眾的全名、私人電話、住址。</li>
+</ul>
+</section>
+
+<section id="tech"><span class="tab">十五</span>
+<h2>技術附錄（給 Claude 或工程師）</h2>
+<ul>
+  <li>純靜態網站，沒有建置步驟。主要檔案：<code>index.html</code>（所有頁面、樣式和程式）、<code>data.json</code>（村界）、<code>osm.json</code>（OpenStreetMap 圖資與 POI）、<code>places.json</code>（本站地標）、<code>quiz.json</code>（題目）、<code>img/</code>（照片）、<code>fonts/</code>（字型）。D3 7.9.0 由 cdnjs 載入。</li>
+  <li>試算表：<code>index.html</code> 裡的 <code>const SHEET</code>。各分頁用 <code>https://docs.google.com/spreadsheets/d/&lt;ID&gt;/gviz/tq?tqx=out:csv&amp;headers=1&amp;sheet=&lt;分頁名稱&gt;</code> 讀取（需要「知道連結的任何人可檢視」），逾時 7 秒。</li>
+  <li>分頁與必要欄位：地標（名稱、類別、緯度、經度）、任務（編號、任務名稱）、是非題（題目、答案）、選擇題（題目、選項A～D、答案）、網站設定（項目、內容）、村莊情報（標題、內容）。分頁不存在時 gviz 會回傳第一個分頁，因此程式會檢查欄位名稱，不符就當作讀取失敗。</li>
+  <li>備援：任一分頁讀取失敗或沒有有效資料時，該部分改用內建資料（<code>osm.json</code>＋<code>places.json</code>、<code>QUESTS</code>、<code>quiz.json</code>、網頁內建的訪談）。</li>
+  <li>地標類別與像素圖示：<code>index.html</code> 的 <code>const ICON</code>（10×N 字元圖，色票在 <code>PAL</code>）。類別順序即 <code>CATS = Object.keys(ICON)</code>。</li>
+  <li>任務徽章：<code>const BADGES</code>；自動完成任務：<code>AUTO = "q40"</code>，<code>AUTO_NEED = 20</code>；進度存在 localStorage 的 <code>sf-quests2</code>（以任務編號為鍵）。</li>
+  <li>問答：每階段是非 <code>PER_T</code>＝10、選擇 <code>PER_M</code>＝10、愛心 <code>LIVES</code>＝3，階段數 <code>STAGES</code> 最多 5，依題數自動減少。</li>
+  <li>所有來自試算表的文字都經過跳脫（<code>esc()</code>）才放進 HTML；照片只接受 <code>img/</code> 路徑或 <code>https://</code> 網址；表單連結只接受 <code>https://</code>。</li>
+  <li>發布：GitHub Pages，分支 <code>main</code>、根目錄；根目錄有 <code>.nojekyll</code>。推送後約 1～2 分鐘上線。</li>
+</ul>
+</section>
+
+</main>
+<footer>壽豐村冒險地圖・維護說明　｜　<a href="./">回到網站</a></footer>
+</body>
+</html>

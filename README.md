@@ -1,5 +1,7 @@
 # 壽豐村冒險地圖
 
+**維護說明（給接手的社區夥伴）：https://1oo1-creator.github.io/shoufeng-map/guide.html**
+
 花蓮縣壽豐鄉壽豐村的互動式 RPG 風格地圖網站（非官方）。
 
 - 地標、任務、問答題的資料放在 Google 試算表，網站開啟時會自動讀取；讀不到時改用這裡內建的 `places.json`、`osm.json`、`quiz.json`。
